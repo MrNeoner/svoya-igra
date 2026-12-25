@@ -7,6 +7,9 @@ export interface MediaAsset {
 }
 
 export type QuestionType = 'normal' | 'cat' | 'auction' | 'bonus';
+export type SpecialType = 'cat' | 'auction';
+/** id вопроса -> случайно выпавший спецтип */
+export type SpecialAssignments = Record<string, SpecialType>;
 
 export interface Question {
   id: string;
@@ -128,6 +131,7 @@ export interface GameState {
   activeTeamId: string;
   currentRoundIndex: number;
   playedQuestionIds: string[];
+  specials: SpecialAssignments;
   activeQuestion: ActiveQuestionState | null;
   finalState: FinalRoundState | null;
   settings: GameSettings;
