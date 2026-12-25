@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { ActiveQuestionState, Category, MediaAsset, Question, Team } from '../types/game';
 import { getAuctionBounds } from '../engine/gameReducer';
 import { CustomSlider } from './CustomSlider';
+import { AudioPlayer } from './MediaView';
 import {
   IconAuction,
   IconBonus,
@@ -31,78 +32,6 @@ interface QuestionStageProps {
   onJudgeAnswer: (teamId: string, isCorrect: boolean) => void;
   onClose: (markPlayed?: boolean) => void;
 }
-
-const AudioPlayer: React.FC<{ src: string; audioRef: React.RefObject<HTMLAudioElement | null> }> = ({
-  src,
-  audioRef,
-}) => {
-  const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [duration, setDuration] = useState(0);
-
-  const toggle = () => {
-    const el = audioRef.current;
-    if (!el) return;
-    if (el.paused) {
-      void el.play().catch(() => {});
-    } else {
-      el.pause();
-    }
-  };
-
-  const replay = () => {
-    const el = audioRef.current;
-    if (!el) return;
-    el.currentTime = 0;
-    void el.play().catch(() => {});
-  };
-
-  return (
-    <div className="audio-box">
-      <audio
-        ref={audioRef}
-        src={src}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
-        onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime)}
-        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
-      />
-      <button
-        type="button"
-        className="btn btn-primary"
-        style={{ width: 40, height: 40, padding: 0, flexShrink: 0 }}
-        onClick={toggle}
-        aria-label={playing ? 'Пауза' : 'Воспроизвести'}
-      >
-        {playing ? <IconPause size={16} /> : <IconPlay size={16} />}
-      </button>
-
-      <input
-        type="range"
-        min={0}
-        max={duration || 1}
-        step={0.1}
-        value={progress}
-        className="range-slider"
-        aria-label="Перемотка аудио"
-        onChange={(e) => {
-          const val = Number(e.target.value);
-          if (audioRef.current) audioRef.current.currentTime = val;
-          setProgress(val);
-        }}
-      />
-
-      <span className="tabular" style={{ fontSize: 12, color: 'var(--text-muted)', minWidth: 36, textAlign: 'right' }}>
-        {Math.floor(progress)} с
-      </span>
-
-      <button type="button" className="icon-btn" onClick={replay} title="Сначала" aria-label="Сначала">
-        <IconRestart size={16} />
-      </button>
-    </div>
-  );
-};
 
 export const QuestionStage: React.FC<QuestionStageProps> = ({
   activeQuestion,
@@ -162,11 +91,22 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
     }
   }, [question.type, question.value, specialTeam.score]);
 
+  // Every failed or passed attempt gives the next team the full time
+  const failedAttempts = activeQuestion.wrongTeamIds.length;
+  useEffect(() => {
+    if (failedAttempts === 0) return;
+    setRemaining(timerSeconds);
+    setTimerPaused(false);
+  }, [failedAttempts, timerSeconds]);
+
+  // The clock waits while no team is selected to answer
+  const hasAnsweringTeam = activeQuestion.selectedTeamId !== null;
   useEffect(() => {
     if (
       activeQuestion.stage !== 'question' ||
       timerSeconds <= 0 ||
       timerPaused ||
+      !hasAnsweringTeam ||
       activeQuestion.answerRevealed ||
       activeQuestion.resolvedByTeamId ||
       remaining <= 0
@@ -182,6 +122,7 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
     activeQuestion.stage,
     activeQuestion.answerRevealed,
     activeQuestion.resolvedByTeamId,
+    hasAnsweringTeam,
     remaining,
     timerPaused,
     timerSeconds,
