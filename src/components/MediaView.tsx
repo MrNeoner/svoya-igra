@@ -103,7 +103,7 @@ export const MediaView: React.FC<MediaViewProps> = ({ media, fallbackAlt, stoppe
 
   if (media.type === 'image') {
     return (
-      <div className="media-box" style={{ maxWidth: 560 }}>
+      <div className="media-box is-image" style={{ maxWidth: 720 }}>
         <img src={media.src} alt={media.alt ?? fallbackAlt} className="media-img" />
       </div>
     );
@@ -111,7 +111,7 @@ export const MediaView: React.FC<MediaViewProps> = ({ media, fallbackAlt, stoppe
 
   if (media.type === 'video') {
     return (
-      <div className="media-box is-video" style={{ maxWidth: 560 }}>
+      <div className="media-box is-video" style={{ maxWidth: 720 }}>
         <video ref={videoRef} src={media.src} controls playsInline className="media-video" />
       </div>
     );

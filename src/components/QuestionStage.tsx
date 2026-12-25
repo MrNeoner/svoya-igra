@@ -208,7 +208,7 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
   const renderMedia = (media: MediaAsset, isAnswer = false) => {
     if (media.type === 'image') {
       return (
-        <div className="media-box">
+        <div className={isAnswer ? 'media-box' : 'media-box is-image'}>
           <img
             src={media.src}
             alt={media.alt ?? 'Медиа вопроса'}
@@ -218,8 +218,7 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
           {!isAnswer && (
             <button
               type="button"
-              className="icon-btn"
-              style={{ position: 'absolute', bottom: 12, right: 12 }}
+              className="media-zoom-btn"
               onClick={() => setZoomedImage(media.src)}
               title="Увеличить"
               aria-label="Увеличить изображение"
@@ -374,7 +373,7 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
             )}
         </div>
 
-        <div className="question-body">
+        <div className={`question-body ${activeQuestion.answerRevealed ? 'has-answer' : ''}`}>
           {activeQuestion.stage === 'special-setup' ? (
             <div className="special-card">
               <div className="special-card-head">
@@ -545,7 +544,19 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
                 }}
               >
                 {question.media && renderMedia(question.media, false)}
-                {question.prompt && <p className="question-prompt">{question.prompt}</p>}
+                {question.prompt && (
+                  <div className="question-prompt-card">
+                    <div className="question-prompt-eyebrow">
+                      <span className="question-prompt-dot" />
+                      <span>{category.title}</span>
+                      <span className="question-prompt-sep">·</span>
+                      <span className="question-prompt-points tabular">
+                        {activeQuestion.effectiveValue} очков
+                      </span>
+                    </div>
+                    <p className="question-prompt is-in-card">{question.prompt}</p>
+                  </div>
+                )}
               </div>
 
               {activeQuestion.answerRevealed && (

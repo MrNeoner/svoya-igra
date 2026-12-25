@@ -67,6 +67,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 <button
                   key={question.id}
                   type="button"
+                  data-value={question.value}
                   className={`tile-btn tabular ${isPlayed ? 'is-played' : ''}`}
                   title={
                     isPlayed
