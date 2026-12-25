@@ -288,10 +288,29 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
     }, 85);
   };
 
+  const isPanelBgReveal =
+    question.id === 'slay-400' &&
+    activeQuestion.answerRevealed &&
+    question.answerMedia?.type === 'image';
+
   return (
     <div className="modal-backdrop">
-      <div className="question-panel" role="dialog" aria-modal="true">
-        <div>
+      <div
+        className={`question-panel ${isPanelBgReveal ? 'has-reveal-bg' : ''}`}
+        role="dialog"
+        aria-modal="true"
+      >
+        {isPanelBgReveal && question.answerMedia && (
+          <>
+            <img
+              src={question.answerMedia.src}
+              alt={question.answerMedia.alt ?? 'Фон ответа'}
+              className="question-panel-bg-img"
+            />
+            <div className="question-panel-bg-scrim" aria-hidden="true" />
+          </>
+        )}
+        <div className="question-panel-top">
           <div className="question-header">
             <div className="question-meta">
               <span className="meta-tag">
@@ -560,38 +579,21 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
               </div>
 
               {activeQuestion.answerRevealed && (
-                <div
-                  className={`answer-card ${question.answerMedia?.type === 'image' ? 'has-bg-image' : ''}`}
-                  onClick={
-                    question.answerMedia?.type === 'image'
-                      ? () => setZoomedImage(question.answerMedia!.src)
-                      : undefined
-                  }
-                  title={
-                    question.answerMedia?.type === 'image'
-                      ? 'Нажмите, чтобы открыть фото целиком'
-                      : undefined
-                  }
-                >
-                  {question.answerMedia && question.answerMedia.type === 'image' && (
-                    <>
-                      <img
-                        src={question.answerMedia.src}
-                        alt={question.answerMedia.alt ?? 'Иллюстрация к ответу'}
-                        className="answer-bg-img"
-                      />
-                      <div className="answer-bg-scrim" aria-hidden="true" />
-                    </>
-                  )}
-                  <div className="answer-content">
+                <div className="answer-card">
+                  <div style={{ minWidth: 0, flex: 1 }}>
                     <div className="answer-label">Ответ</div>
                     <div className="answer-value">{question.answer}</div>
                   </div>
-                  {question.answerMedia && question.answerMedia.type === 'image' && (
-                    <span className="answer-bg-zoom" aria-hidden="true">
-                      <IconExpand size={16} />
-                    </span>
-                  )}
+                  {question.answerMedia &&
+                    question.answerMedia.type === 'image' &&
+                    !isPanelBgReveal && (
+                      <img
+                        src={question.answerMedia.src}
+                        alt={question.answerMedia.alt ?? 'Иллюстрация к ответу'}
+                        className="answer-thumb"
+                        onClick={() => setZoomedImage(question.answerMedia!.src)}
+                      />
+                    )}
                   {question.answerMedia && question.answerMedia.type !== 'image' && (
                     <div style={{ maxWidth: 320, width: '100%' }}>
                       {renderMedia(question.answerMedia, true)}
