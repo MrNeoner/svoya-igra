@@ -1,42 +1,55 @@
 /* ============================================================================
-   Dark Minimalist Studio Palette (Graphite Ramp + Single Warm Amber Accent)
+   Royal Midnight Studio Palette (Deep Indigo-Slate + Warm Broadcast Gold)
    Strictly aligned to 4px spacing grid and nested corner radii
    ============================================================================ */
 
 :root {
-  /* Surfaces (Graphite neutral ramp) */
-  --bg-deepest: #0f0f10;
-  --bg-page: #141415;
-  --bg-surface: #19191b;
-  --bg-raised: #222225;
-  --bg-hover: #2a2a2e;
+  /* Surfaces (Rich midnight navy-indigo ramp — never flat boring black) */
+  --bg-deepest: #0b0f1d;
+  --bg-page: #101629;
+  --bg-surface: #171f38;
+  --bg-raised: #202b4b;
+  --bg-hover: #293861;
 
   /* Hairlines */
-  --border-subtle: rgba(237, 237, 237, 0.08);
-  --border-strong: rgba(237, 237, 237, 0.16);
-  --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(186, 208, 255, 0.12);
+  --border-strong: rgba(206, 224, 255, 0.22);
+  --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
   /* Text (3 roles only) */
-  --text-primary: #ededed;
-  --text-secondary: #a1a1a6;
-  --text-muted: #74747a;
+  --text-primary: #f4f7ff;
+  --text-secondary: #b0bcdd;
+  --text-muted: #7e8cb2;
 
-  /* Single Accent (Warm Studio Amber) */
-  --accent: #e5a93b;
-  --accent-on: #141415;
-  --accent-soft: rgba(229, 169, 59, 0.12);
-  --accent-border: rgba(229, 169, 59, 0.36);
+  /* Primary Accent (Warm Broadcast Gold) */
+  --accent: #f0b742;
+  --accent-on: #12172a;
+  --accent-soft: rgba(240, 183, 66, 0.14);
+  --accent-border: rgba(240, 183, 66, 0.42);
 
-  /* Semantic (Muted, purposeful) */
-  --positive: #4cc38a;
-  --positive-on: #0b2217;
-  --positive-soft: rgba(76, 195, 138, 0.12);
-  --positive-border: rgba(76, 195, 138, 0.32);
+  /* Secondary Ambient Glow (Studio Sapphire / Violet) */
+  --accent-cool: #60a5fa;
+  --accent-cool-soft: rgba(96, 165, 250, 0.14);
 
-  --negative: #e5484d;
+  /* Semantic (Crisp, luminous) */
+  --positive: #3fd698;
+  --positive-on: #062116;
+  --positive-soft: rgba(63, 214, 152, 0.14);
+  --positive-border: rgba(63, 214, 152, 0.36);
+
+  --negative: #f25c66;
   --negative-on: #ffffff;
-  --negative-soft: rgba(229, 72, 77, 0.12);
-  --negative-border: rgba(229, 72, 77, 0.32);
+  --negative-soft: rgba(242, 92, 102, 0.14);
+  --negative-border: rgba(242, 92, 102, 0.36);
+
+  /* Studio Ambient Stage Backdrop */
+  --stage-bg:
+    radial-gradient(ellipse 68% 52% at 14% 8%, rgba(79, 125, 255, 0.2) 0%, transparent 62%),
+    radial-gradient(ellipse 56% 48% at 88% 12%, rgba(240, 183, 66, 0.13) 0%, transparent 60%),
+    radial-gradient(ellipse 75% 60% at 50% 100%, rgba(124, 58, 237, 0.16) 0%, transparent 68%),
+    radial-gradient(rgba(196, 214, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(180deg, #0f1528 0%, #0b1020 100%);
+  --stage-bg-size: auto, auto, auto, 28px 28px, auto;
 
   /* Nested Radii */
   --r-xs: 6px;

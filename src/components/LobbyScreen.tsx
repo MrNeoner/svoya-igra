@@ -30,6 +30,29 @@ const TIMER_OPTIONS = [
   { value: 0, label: 'Без таймера' },
 ];
 
+const GAME_RULES = [
+  {
+    num: '1',
+    title: 'Ход и перехват',
+    text: 'Команды выбирают вопросы по очереди. Нажали «Не знают» — остальные могут перехватить без штрафа.',
+  },
+  {
+    num: '2',
+    title: 'Очки и таймер',
+    text: 'Верный ответ приносит номинал вопроса, неверный — списывает его. Время на ответ задаётся ниже.',
+  },
+  {
+    num: '3',
+    title: 'Спецвопросы',
+    text: 'На поле спрятаны «Кот в мешке», «Аукцион» и «Вопрос ×2» — за ×2 штраф за ошибку равен нулю.',
+  },
+  {
+    num: '4',
+    title: 'Финал',
+    text: 'Из 5 тем команды убирают 3, колесо выбирает решающую. Дальше — ставки и 4 варианта ответа A–D.',
+  },
+];
+
 export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   pack,
   packWarning,
@@ -53,9 +76,9 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             <h1 className="lobby-title">{pack.title}</h1>
             {pack.subtitle && <p className="lobby-subtitle">{pack.subtitle}</p>}
             <div className="lobby-meta-line tabular">
-              <span>Тем: {stats.categories}</span>
-              <span>Вопросов: {stats.questions}</span>
-              {stats.hasFinal && <span>Финал</span>}
+              <span className="lobby-meta-pill">Тем: {stats.categories}</span>
+              <span className="lobby-meta-pill">Вопросов: {stats.questions}</span>
+              {stats.hasFinal && <span className="lobby-meta-pill is-gold">Финал</span>}
             </div>
           </div>
         </header>
@@ -117,6 +140,30 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
           </div>
         </section>
 
+        <section className="lobby-section" aria-label="Правила игры">
+          <div className="lobby-section-head">
+            <h2 className="section-title">Правила игры</h2>
+            <div className="rules-keys-hint">
+              <span><kbd className="keycap">Пробел</kbd> пауза</span>
+              <span><kbd className="keycap">Enter</kbd> ответ</span>
+              <span><kbd className="keycap">1–6</kbd> команда</span>
+              <span><kbd className="keycap">Esc</kbd> закрыть</span>
+            </div>
+          </div>
+
+          <div className="rules-grid">
+            {GAME_RULES.map((rule) => (
+              <div key={rule.num} className="rules-card">
+                <div className="rules-card-step">
+                  <span className="rules-card-num tabular">{rule.num}</span>
+                  <span>{rule.title}</span>
+                </div>
+                <p className="rules-card-text">{rule.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <footer className="lobby-footer">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <span style={{ color: 'var(--text-secondary)', display: 'inline-flex' }}>
@@ -142,7 +189,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 <span>Продолжить</span>
               </button>
             )}
-            <button type="button" className="btn btn-primary" onClick={onStartGame}>
+            <button type="button" className="btn btn-accent" onClick={onStartGame}>
               <IconPlay size={16} />
               <span>{hasInProgressGame ? 'Начать заново' : 'Начать игру'}</span>
             </button>
