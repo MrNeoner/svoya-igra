@@ -1986,8 +1986,316 @@ button:disabled {
 }
 
 @keyframes fadeRise {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================================
+   Studio Motion Layer (60 FPS GPU-composited transforms & subtle glows)
+   ============================================================================ */
+
+@keyframes stageSpotlightDrift {
+  0% { transform: translate3d(-2%, -1%, 0) scale(1); opacity: 0.72; }
+  50% { transform: translate3d(2%, 2%, 0) scale(1.06); opacity: 1; }
+  100% { transform: translate3d(-1%, 3%, 0) scale(1.02); opacity: 0.8; }
+}
+
+@keyframes panelEnter {
+  0% { opacity: 0; transform: translateY(16px) scale(0.975); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes mediaReveal {
+  0% { opacity: 0; transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes bgRevealZoom {
+  0% { opacity: 0; transform: scale(1.09); }
+  100% { opacity: 0.72; transform: scale(1); }
+}
+
+@keyframes answerPop {
+  0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+  65% { opacity: 1; transform: translateY(-2px) scale(1.012); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes dotPulse {
+  0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(240, 183, 66, 0.55); }
+  50% { transform: scale(1.18); opacity: 0.85; box-shadow: 0 0 0 7px rgba(240, 183, 66, 0); }
+}
+
+@keyframes tileGoldPulse {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 230, 168, 0.28),
+      0 8px 24px rgba(240, 183, 66, 0.14);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 235, 180, 0.42),
+      0 10px 30px rgba(240, 183, 66, 0.28);
+  }
+}
+
+@keyframes pinDotPop {
+  0% { transform: scale(0.6); }
+  65% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+
+@keyframes urgentPulse {
+  0%, 100% { filter: brightness(1); box-shadow: 0 0 8px rgba(242, 92, 102, 0.45); }
+  50% { filter: brightness(1.2); box-shadow: 0 0 18px rgba(242, 92, 102, 0.85); }
+}
+
+@keyframes championGlow {
+  0%, 100% { box-shadow: inset 0 2px 0 var(--accent), 0 8px 26px rgba(240, 183, 66, 0.12); }
+  50% { box-shadow: inset 0 2px 0 var(--accent), 0 12px 34px rgba(240, 183, 66, 0.26); }
+}
+
+@keyframes sheenSweep {
+  from { transform: translateX(-140%) skewX(-22deg); }
+  to { transform: translateX(240%) skewX(-22deg); }
+}
+
+/* Drifting ambient studio spotlight */
+.pin-page,
+.lobby-page,
+.game-shell,
+.results-page {
+  position: relative;
+  isolation: isolate;
+}
+
+.pin-page::before,
+.lobby-page::before,
+.game-shell::before,
+.results-page::before {
+  content: '';
+  position: fixed;
+  inset: -12%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 22% 24%, rgba(96, 165, 250, 0.16) 0%, transparent 38%),
+    radial-gradient(circle at 78% 22%, rgba(240, 183, 66, 0.11) 0%, transparent 36%),
+    radial-gradient(circle at 52% 82%, rgba(139, 92, 246, 0.13) 0%, transparent 42%);
+  animation: stageSpotlightDrift 15s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.pin-card,
+.lobby-container,
+.results-container,
+.board-wrapper,
+.team-dock {
+  position: relative;
+  z-index: 1;
+}
+
+.top-bar {
+  position: relative;
+  z-index: 20;
+}
+
+/* Staggered lobby cascade */
+.lobby-header {
+  animation: fadeRise 340ms var(--ease) both;
+}
+
+.lobby-team-card {
+  animation: fadeRise 340ms var(--ease) both;
+  transition:
+    transform var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease);
+}
+
+.lobby-team-card:nth-child(1) { animation-delay: 60ms; }
+.lobby-team-card:nth-child(2) { animation-delay: 110ms; }
+.lobby-team-card:nth-child(3) { animation-delay: 160ms; }
+.lobby-team-card:nth-child(4) { animation-delay: 210ms; }
+.lobby-team-card:nth-child(5) { animation-delay: 260ms; }
+.lobby-team-card:nth-child(6) { animation-delay: 310ms; }
+
+.lobby-team-card:hover,
+.lobby-team-card:focus-within {
+  transform: translateY(-2px);
+  border-color: rgba(154, 184, 255, 0.34);
+  box-shadow: 0 12px 28px rgba(4, 8, 22, 0.36);
+}
+
+.rules-card {
+  animation: fadeRise 360ms var(--ease) both;
+  transition:
+    transform var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease);
+}
+
+.rules-card:nth-child(1) { animation-delay: 140ms; }
+.rules-card:nth-child(2) { animation-delay: 200ms; }
+.rules-card:nth-child(3) { animation-delay: 260ms; }
+.rules-card:nth-child(4) { animation-delay: 320ms; }
+
+.rules-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-border);
+  box-shadow:
+    inset 0 2px 0 var(--accent),
+    0 14px 32px rgba(4, 8, 22, 0.42),
+    0 0 0 1px rgba(240, 183, 66, 0.14);
+}
+
+.lobby-footer {
+  animation: fadeRise 380ms var(--ease) 280ms both;
+}
+
+/* Shimmering golden accent CTA buttons */
+.btn-accent {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease);
+}
+
+.btn-accent::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  transform: translateX(-140%) skewX(-22deg);
+  pointer-events: none;
+}
+
+.btn-accent:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(240, 183, 66, 0.34);
+}
+
+.btn-accent:hover:not(:disabled)::after {
+  animation: sheenSweep 680ms var(--ease);
+}
+
+/* Staggered Game Board rows + diagonal light sweep on point tiles */
+.board-row {
+  animation: fadeRise 360ms var(--ease) both;
+}
+
+.board-row:nth-child(1) { animation-delay: 40ms; }
+.board-row:nth-child(2) { animation-delay: 95ms; }
+.board-row:nth-child(3) { animation-delay: 150ms; }
+.board-row:nth-child(4) { animation-delay: 205ms; }
+.board-row:nth-child(5) { animation-delay: 260ms; }
+
+.tile-btn {
+  overflow: hidden;
+}
+
+.tile-btn:not(.is-played)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 46%;
+  background: linear-gradient(90deg, transparent, rgba(255, 240, 195, 0.22), transparent);
+  transform: translateX(-150%) skewX(-22deg);
+  pointer-events: none;
+}
+
+.tile-btn:hover:not(.is-played) {
+  transform: translateY(-3px) scale(1.015);
+}
+
+.tile-btn:hover:not(.is-played)::before {
+  animation: sheenSweep 620ms var(--ease);
+}
+
+.tile-btn[data-value="500"]:not(.is-played) {
+  animation: tileGoldPulse 3.6s ease-in-out infinite;
+}
+
+.tile-btn[data-value="500"]:hover:not(.is-played) {
+  animation: none;
+}
+
+/* Question stage entrance, image settle & punchy answer pop */
+.question-panel {
+  animation: panelEnter 280ms var(--ease) both;
+}
+
+.question-panel-bg-img {
+  animation: bgRevealZoom 420ms var(--ease) both;
+}
+
+.media-box.is-image {
+  animation: mediaReveal 320ms var(--ease) both;
+}
+
+.question-prompt-card {
+  animation: fadeRise 320ms var(--ease) 70ms both;
+}
+
+.answer-card {
+  animation: answerPop 340ms var(--ease) both;
+}
+
+/* Live studio indicator dot pulses */
+.turn-dot,
+.question-prompt-dot {
+  animation: dotPulse 2.2s ease-in-out infinite;
+}
+
+/* Urgent timer rail glow */
+.timer-fill.is-urgent {
+  animation: urgentPulse 900ms ease-in-out infinite;
+}
+
+/* Team card hover lift & turn highlight */
+.team-card {
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease);
+}
+
+.team-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(4, 8, 22, 0.34);
+}
+
+.team-card.is-turn {
+  box-shadow:
+    inset 0 2px 0 var(--accent),
+    0 10px 26px rgba(240, 183, 66, 0.14);
+}
+
+/* PIN gate entrance & tactile dot bounce */
+.pin-card {
+  animation: panelEnter 320ms var(--ease) both;
+}
+
+.pin-dot.is-filled {
+  animation: pinDotPop 200ms var(--ease) both;
+}
+
+/* Final round options hover lift & champion row shimmer */
+.final-option-card {
+  animation: fadeRise 320ms var(--ease) both;
+}
+
+.final-option-card:nth-child(1) { animation-delay: 50ms; }
+.final-option-card:nth-child(2) { animation-delay: 110ms; }
+.final-option-card:nth-child(3) { animation-delay: 170ms; }
+.final-option-card:nth-child(4) { animation-delay: 230ms; }
+
+.result-row.is-first {
+  animation: championGlow 3.2s ease-in-out infinite;
 }
 
 @media (max-width: 860px) {
@@ -2002,8 +2310,8 @@ button:disabled {
   }
   .question-split .question-prompt-card {
     box-shadow:
-      inset 0 2px 0 rgba(229, 169, 59, 0.7),
-      0 18px 42px rgba(0, 0, 0, 0.4);
+      inset 0 2px 0 rgba(240, 183, 66, 0.78),
+      0 18px 42px rgba(4, 8, 22, 0.45);
   }
   .question-split .question-prompt {
     text-align: center;
