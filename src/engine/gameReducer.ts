@@ -1,15 +1,19 @@
 import type {
+  ActiveQuestionState,
+  FinalRoundState,
   GamePack,
   GameSettings,
   GameState,
   HistorySnapshot,
+  SpecialAssignments,
   Team,
   TeamColorId,
   TeamIconId,
   TeamShape,
 } from '../types/game';
+import { rollSpecials } from './specials';
 
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 const MAX_HISTORY = 20;
 const MIN_TEAMS = 2;
 const MAX_TEAMS = 6;
@@ -38,6 +42,10 @@ function cloneTeams(teams: Team[]): Team[] {
   return teams.map((t) => ({ ...t }));
 }
 
+function sanitizeTeamNames(teams: Team[]): Team[] {
+  return teams.map((t, idx) => ({ ...t, name: t.name.trim() || `Команда ${idx + 1}` }));
+}
+
 function pushHistory(state: GameState): HistorySnapshot[] {
   const snapshot: HistorySnapshot = {
     teams: cloneTeams(state.teams),
@@ -58,7 +66,11 @@ export function createDefaultTeams(): Team[] {
   }));
 }
 
-export function createInitialState(pack: GamePack, settings?: Partial<GameSettings>): GameState {
+export function createInitialState(
+  pack: GamePack,
+  settings?: Partial<GameSettings>,
+  specials: SpecialAssignments = {},
+): GameState {
   const teams = createDefaultTeams();
   return {
     version: STATE_VERSION,
@@ -68,6 +80,7 @@ export function createInitialState(pack: GamePack, settings?: Partial<GameSettin
     activeTeamId: teams[0].id,
     currentRoundIndex: 0,
     playedQuestionIds: [],
+    specials,
     activeQuestion: null,
     finalState: null,
     settings: {
@@ -92,6 +105,11 @@ export function getFinalWagerBounds(teamScore: number): { min: number; max: numb
   return { min: 1, max: Math.round(teamScore) };
 }
 
+function getDefaultFinalWager(teamScore: number): number {
+  const bounds = getFinalWagerBounds(teamScore);
+  return Math.min(bounds.max, Math.max(bounds.min, Math.round(bounds.max / 2)));
+}
+
 export type GameAction =
   | { type: 'RENAME_TEAM'; teamId: string; name: string }
   | { type: 'CYCLE_TEAM_STYLE'; teamId: string; field: 'color' | 'shape' | 'icon' }
@@ -99,8 +117,9 @@ export type GameAction =
   | { type: 'REMOVE_TEAM'; teamId: string }
   | { type: 'UPDATE_SETTINGS'; settings: Partial<GameSettings> }
   | { type: 'START_GAME' }
+  | { type: 'CONTINUE_GAME' }
   | { type: 'GO_TO_LOBBY' }
-  | { type: 'RESET_GAME'; pack: GamePack; keepTeams?: boolean }
+  | { type: 'RESET_GAME'; pack: GamePack; keepTeams?: boolean; specials?: SpecialAssignments }
   | { type: 'SET_ACTIVE_TEAM'; teamId: string }
   | { type: 'SET_ROUND'; roundIndex: number; pack: GamePack }
   | { type: 'OPEN_QUESTION'; roundIndex: number; categoryIndex: number; questionIndex: number; pack: GamePack }
@@ -193,16 +212,34 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'START_GAME': {
-      const sanitizedTeams = state.teams.map((t, idx) => ({
-        ...t,
-        name: t.name.trim() || `Команда ${idx + 1}`,
-      }));
       return {
         ...state,
-        teams: sanitizedTeams,
+        teams: sanitizeTeamNames(state.teams),
         phase: 'board',
         activeQuestion: null,
         finalState: null,
+      };
+    }
+
+    case 'CONTINUE_GAME': {
+      const teams = sanitizeTeamNames(state.teams);
+      if (!state.finalState) {
+        return { ...state, teams, phase: 'board', activeQuestion: null };
+      }
+
+      // Teams could be added in the lobby while the final was in progress
+      const wagers = { ...state.finalState.wagers };
+      const judgements = { ...state.finalState.judgements };
+      teams.forEach((team) => {
+        wagers[team.id] ??= getDefaultFinalWager(team.score);
+        judgements[team.id] ??= null;
+      });
+      return {
+        ...state,
+        teams,
+        phase: 'final',
+        activeQuestion: null,
+        finalState: { ...state.finalState, wagers, judgements },
       };
     }
 
@@ -215,7 +252,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'RESET_GAME': {
-      const base = createInitialState(action.pack, state.settings);
+      const base = createInitialState(action.pack, state.settings, action.specials);
       if (action.keepTeams) {
         const resetTeams = state.teams.map((t) => ({ ...t, score: 0, correctCount: 0 }));
         return {
@@ -243,6 +280,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         phase: 'board',
         currentRoundIndex: clamped,
         activeQuestion: null,
+        finalState: null,
       };
     }
 
@@ -252,9 +290,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const question = category?.questions[action.questionIndex];
       if (!question) return state;
 
-      const needsSpecialSetup =
-        question.type === 'cat' || question.type === 'auction' || question.type === 'bonus';
-      const initialValue = question.type === 'bonus' ? question.value * 2 : question.value;
+      const questionType = state.specials[question.id] ?? question.type;
+      const needsSpecialSetup = questionType !== 'normal';
+      const initialValue = questionType === 'bonus' ? question.value * 2 : question.value;
       const ownerTeamId = state.activeTeamId;
 
       return {
@@ -264,7 +302,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           categoryIndex: action.categoryIndex,
           questionIndex: action.questionIndex,
           questionId: question.id,
-          questionType: question.type,
+          questionType,
           stage: needsSpecialSetup ? 'special-setup' : 'question',
           effectiveValue: initialValue,
           ownerTeamId,
@@ -314,6 +352,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'PASS_TO_STEAL': {
       if (!state.activeQuestion) return state;
       if (state.activeQuestion.resolvedByTeamId) return state;
+      // Cat and auction belong to a single team, nobody can steal them
+      if (state.activeQuestion.assignedTeamId) return state;
       const nextWrong = state.activeQuestion.wrongTeamIds.includes(action.teamId)
         ? state.activeQuestion.wrongTeamIds
         : [...state.activeQuestion.wrongTeamIds, action.teamId];
@@ -323,7 +363,6 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         activeQuestion: {
           ...state.activeQuestion,
           wrongTeamIds: nextWrong,
-          assignedTeamId: null,
           selectedTeamId: null,
           stealMode: true,
         },
@@ -478,8 +517,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const initialWagers: Record<string, number> = {};
       const initialJudgements: Record<string, 'correct' | 'wrong' | null> = {};
       state.teams.forEach((team) => {
-        const bounds = getFinalWagerBounds(team.score);
-        initialWagers[team.id] = Math.min(bounds.max, Math.max(bounds.min, Math.round(bounds.max / 2)));
+        initialWagers[team.id] = getDefaultFinalWager(team.score);
         initialJudgements[team.id] = null;
       });
 
@@ -647,10 +685,39 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 export function serializeState(state: GameState): string {
   const toSave: GameState = {
     ...state,
-    activeQuestion: null,
     lastDelta: null,
   };
   return JSON.stringify(toSave);
+}
+
+/** An open question survives a page reload, so a scored question cannot be replayed. */
+function restoreActiveQuestion(parsed: Partial<GameState>, pack: GamePack): ActiveQuestionState | null {
+  const saved = parsed.activeQuestion;
+  if (parsed.phase !== 'board' || !saved || !Array.isArray(saved.wrongTeamIds)) return null;
+
+  const question =
+    pack.rounds[saved.roundIndex]?.categories[saved.categoryIndex]?.questions[saved.questionIndex];
+  if (!question || question.id !== saved.questionId) return null;
+  if (!parsed.teams?.some((t) => t.id === saved.ownerTeamId)) return null;
+  return saved;
+}
+
+function restoreFinalState(parsed: Partial<GameState>, pack: GamePack): FinalRoundState | null {
+  if (!pack.finalRound || !parsed.finalState) return null;
+  return parsed.finalState;
+}
+
+function restoreSpecials(parsed: Partial<GameState>, pack: GamePack): SpecialAssignments {
+  const saved = parsed.specials;
+  if (!saved || typeof saved !== 'object') return rollSpecials(pack);
+
+  const knownIds = new Set(
+    pack.rounds.flatMap((r) => r.categories.flatMap((c) => c.questions.map((q) => q.id))),
+  );
+  const valid = Object.entries(saved).every(
+    ([id, type]) => knownIds.has(id) && (type === 'cat' || type === 'auction'),
+  );
+  return valid ? saved : rollSpecials(pack);
 }
 
 export function hydrateState(rawJson: string | null, pack: GamePack): GameState | null {
@@ -695,8 +762,9 @@ export function hydrateState(rawJson: string | null, pack: GamePack): GameState 
       activeTeamId,
       currentRoundIndex: safeRoundIndex,
       playedQuestionIds: Array.isArray(parsed.playedQuestionIds) ? parsed.playedQuestionIds : [],
-      activeQuestion: null,
-      finalState: parsed.phase === 'final' ? parsed.finalState ?? null : null,
+      specials: restoreSpecials(parsed, pack),
+      activeQuestion: restoreActiveQuestion(parsed, pack),
+      finalState: restoreFinalState(parsed, pack),
       settings: {
         timerSeconds: typeof parsed.settings?.timerSeconds === 'number' ? parsed.settings.timerSeconds : 30,
         soundEnabled: typeof parsed.settings?.soundEnabled === 'boolean' ? parsed.settings.soundEnabled : true,
