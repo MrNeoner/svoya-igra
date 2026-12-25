@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" rx="36" fill="#231E33"/>
+  <circle cx="140" cy="96" r="88" fill="#4A3482" opacity="0.55"/>
+  <circle cx="520" cy="320" r="110" fill="#6B4FB8" opacity="0.35"/>
+  <g transform="translate(215 76)">
+    <path d="M36 92 L24 22 L82 60 C96 55 114 55 128 60 L186 22 L174 92 C192 114 200 144 194 176 C186 218 148 242 105 242 C62 242 24 218 16 176 C10 144 18 114 36 92 Z" fill="#CFB9FF"/>
+    <path d="M40 76 L34 42 L68 64 Z" fill="#4A3482"/>
+    <path d="M170 76 L176 42 L142 64 Z" fill="#4A3482"/>
+    <ellipse cx="74" cy="144" rx="15" ry="18" fill="#181326"/>
+    <ellipse cx="136" cy="144" rx="15" ry="18" fill="#181326"/>
+    <circle cx="69" cy="137" r="5" fill="#FAF7FF"/>
+    <circle cx="131" cy="137" r="5" fill="#FAF7FF"/>
+    <path d="M96 170 L114 170 L105 181 Z" fill="#4A3482"/>
+    <path d="M84 194 Q105 208 126 194" stroke="#4A3482" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <rect x="44" y="330" width="212" height="34" rx="17" fill="#322B48"/>
+  <text x="150" y="352" text-anchor="middle" fill="#E8DEFF" font-family="sans-serif" font-size="14" font-weight="700">MEDIA SLOT · IMAGE</text>
+</svg>

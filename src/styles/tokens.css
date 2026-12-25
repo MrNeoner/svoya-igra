@@ -1,0 +1,51 @@
+/* ============================================================================
+   Dark Minimalist Studio Palette (Graphite Ramp + Single Warm Amber Accent)
+   Strictly aligned to 4px spacing grid and nested corner radii
+   ============================================================================ */
+
+:root {
+  /* Surfaces (Graphite neutral ramp) */
+  --bg-deepest: #0f0f10;
+  --bg-page: #141415;
+  --bg-surface: #19191b;
+  --bg-raised: #222225;
+  --bg-hover: #2a2a2e;
+
+  /* Hairlines */
+  --border-subtle: rgba(237, 237, 237, 0.08);
+  --border-strong: rgba(237, 237, 237, 0.16);
+  --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  /* Text (3 roles only) */
+  --text-primary: #ededed;
+  --text-secondary: #a1a1a6;
+  --text-muted: #74747a;
+
+  /* Single Accent (Warm Studio Amber) */
+  --accent: #e5a93b;
+  --accent-on: #141415;
+  --accent-soft: rgba(229, 169, 59, 0.12);
+  --accent-border: rgba(229, 169, 59, 0.36);
+
+  /* Semantic (Muted, purposeful) */
+  --positive: #4cc38a;
+  --positive-on: #0b2217;
+  --positive-soft: rgba(76, 195, 138, 0.12);
+  --positive-border: rgba(76, 195, 138, 0.32);
+
+  --negative: #e5484d;
+  --negative-on: #ffffff;
+  --negative-soft: rgba(229, 72, 77, 0.12);
+  --negative-border: rgba(229, 72, 77, 0.32);
+
+  /* Nested Radii */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+
+  /* Single Easing Curve */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 140ms;
+  --t-med: 220ms;
+}
