@@ -289,7 +289,7 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
   };
 
   const isPanelBgReveal =
-    question.id === 'slay-400' &&
+    (question.id === 'slay-400' || question.id === 'people-400') &&
     activeQuestion.answerRevealed &&
     question.answerMedia?.type === 'image';
 
