@@ -10,20 +10,22 @@
 //  3. В ответ можно добавить answerMedia: { ... }
 //
 //  Спецвопросы:
-//  - type: "normal"  — обычный вопрос
-//  - type: "cat"     — «Кот в мешке»
-//  - type: "auction" — «Аукцион»
-//  - type: "bonus"   — «Вопрос ×2» (двойные очки без штрафа)
+//  - «Кот в мешке» и «Аукцион» игра ставит САМА: по одному на раунд в случайных
+//    клетках, в каждой новой игре заново. В паке их указывать не нужно.
+//  - type: "normal" — обычный вопрос
+//  - type: "bonus"  — «Вопрос ×2» (двойные очки без штрафа)
+//  - Если всё же написать type: "cat" или "auction", вопрос будет таким всегда,
+//    а случайный того же типа в этом раунде не появится.
 //
 //  Финал:
 //  - 5 тем: команды убирают 3, между оставшимися 2 крутится колесо.
 //  - В каждой теме 4 варианта ответа (options) и индекс правильного (correctOptionIndex: 0..3).
+//  - Можно добавить media и answerMedia, как в обычных вопросах.
 // ============================================================================
 
 window.SVOYA_IGRA_PACK = {
-  id: 'meme-scaffold-v2',
-  title: 'Своя Игра: Мем-каркас',
-  subtitle: 'Тестовый пак — замените вопросы на свои в файле pack.js',
+  id: 'svoya-igra-v3',
+  title: 'Своя Игра',
   rounds: [
     {
       id: 'round-1',
@@ -34,239 +36,126 @@ window.SVOYA_IGRA_PACK = {
           title: 'SLAY',
           questions: [
             {
-              id: 'r1-c1-100',
+              id: 'slay-100',
               value: 100,
               type: 'normal',
               prompt: 'Сколько онлайна в пике накрутки показал счётчик на трансляции SLAY 2026 у Бустера (после чего резко рухнул вдвое)?',
-              media: {
-                type: 'image',
-                src: 'media/slay-buster.png',
-                alt: 'Аватар Бустера',
-              },
+              media: { type: 'image', src: 'media/slay-buster.png', alt: 'Аватар Бустера' },
               answer: 'Около 1,16 млн зрителей (1 165 434 в пике)',
             },
             {
-              id: 'r1-c1-200',
+              id: 'slay-200',
               value: 200,
               type: 'normal',
               prompt: 'Этот стример забрал главный титул SLAY King 2026 и звание лучшего мультигейминг-стримера. Назовите его ник.',
-              media: {
-                type: 'image',
-                src: 'media/slay-dangerlyoha.png',
-                alt: 'Фото победителя SLAY King 2026',
-              },
+              media: { type: 'image', src: 'media/slay-dangerlyoha.png', alt: 'Фото победителя SLAY King 2026' },
               answer: 'DangerLyoha (Алексей Шпак)',
             },
             {
-              id: 'r1-c1-300',
+              id: 'slay-300',
               value: 300,
-              type: 'cat',
-              catTheme: 'Королева SLAY 2026',
+              type: 'normal',
               prompt: 'Угадайте стримершу по её аватарке — именно она завоевала титул SLAY Queen 2026.',
-              media: {
-                type: 'image',
-                src: 'media/slay-morpheya.png',
-                alt: 'Аватар победительницы SLAY Queen 2026',
-              },
+              media: { type: 'image', src: 'media/slay-morpheya.png', alt: 'Аватар победительницы SLAY Queen 2026' },
               answer: 'morphe_ya (Валерия Высоцкая)',
             },
             {
-              id: 'r1-c1-400',
+              id: 'slay-400',
               value: 400,
               type: 'normal',
               prompt: 'Какую мемную номинацию Иван Золо забрал на премии SLAY 2025, а в 2026-м снова появился на красной дорожке?',
-              media: {
-                type: 'image',
-                src: 'media/slay-ivanzolo.png',
-                alt: 'Фото Ивана Золо',
-              },
+              media: { type: 'image', src: 'media/slay-ivanzolo.png', alt: 'Фото Ивана Золо' },
               answer: 'Человек-мем года',
             },
             {
-              id: 'r1-c1-500',
+              id: 'slay-500',
               value: 500,
-              type: 'auction',
+              type: 'normal',
               prompt: 'Какие две номинации на премии SLAY 2026 забрал Пятёрка (Кирилл Баранов)?',
-              media: {
-                type: 'image',
-                src: 'media/slay-5opka.png',
-                alt: 'Логотип Пятёрки',
-              },
+              media: { type: 'image', src: 'media/slay-5opka.png', alt: 'Логотип Пятёрки' },
               answer: 'Лучший Minecraft-стример и Аудитория года',
             },
           ],
         },
         {
-          id: 'cat-frames',
-          title: 'Угадай кадр',
+          // Фото: media/people-100.jpg ... media/people-500.jpg
+          // media: { type: 'image', src: 'media/people-100.jpg' },
+          id: 'cat-people',
+          title: 'Известные личности',
           questions: [
-            {
-              id: 'r1-c2-100',
-              value: 100,
-              type: 'normal',
-              prompt: 'Пример вопроса с иллюстрацией (100). Замените файл в папке media/.',
-              media: {
-                type: 'image',
-                src: 'media/demo-meme-brain.svg',
-                alt: 'Пример графической заглушки',
-              },
-              answer: 'Ответ для вопроса с иллюстрацией.',
-            },
-            {
-              id: 'r1-c2-200',
-              value: 200,
-              type: 'normal',
-              prompt: 'Кадр из популярного ролика: что произойдёт в следующую секунду?',
-              answer: 'Описание развязки мема.',
-              answerMedia: {
-                type: 'image',
-                src: 'media/demo-meme-cat.svg',
-                alt: 'Медиа-добивка в ответе',
-              },
-            },
-            {
-              id: 'r1-c2-300',
-              value: 300,
-              type: 'normal',
-              prompt: 'Заглушка 300: из какой игры или фильма вырезан этот знаменитый шаблон?',
-              answer: 'Название первоисточника.',
-            },
-            {
-              id: 'r1-c2-400',
-              value: 400,
-              type: 'normal',
-              prompt: 'Заглушка 400: какой предмет скрыт на оригинальном снимке?',
-              answer: 'Скрытая деталь оригинала.',
-            },
-            {
-              id: 'r1-c2-500',
-              value: 500,
-              type: 'normal',
-              prompt: 'Заглушка 500: в каком году впервые завирусился этот кадр?',
-              answer: 'Точный год и история появления.',
-            },
+            { id: 'people-100', value: 100, type: 'normal', prompt: 'Заглушка 100: кто на фото?', answer: 'Имя.' },
+            { id: 'people-200', value: 200, type: 'normal', prompt: 'Заглушка 200: кто на фото?', answer: 'Имя.' },
+            { id: 'people-300', value: 300, type: 'normal', prompt: 'Заглушка 300: кто на фото?', answer: 'Имя.' },
+            { id: 'people-400', value: 400, type: 'normal', prompt: 'Заглушка 400: кто на фото?', answer: 'Имя.' },
+            { id: 'people-500', value: 500, type: 'normal', prompt: 'Заглушка 500: кто на фото?', answer: 'Имя.' },
           ],
         },
         {
-          id: 'cat-sounds',
-          title: 'Звуки и треки',
+          // Вопрос: media/next-100.jpg (или .mp4), развязка: media/next-100-answer.jpg (или .mp4)
+          // media: { type: 'video', src: 'media/next-100.mp4' },
+          // answerMedia: { type: 'video', src: 'media/next-100-answer.mp4' },
+          id: 'cat-next',
+          title: 'Угадай, что было дальше',
           questions: [
-            {
-              id: 'r1-c3-100',
-              value: 100,
-              type: 'normal',
-              prompt: 'Слот для звукового мема (100). Подключите свой .mp3 в media/ и укажите type: "audio".',
-              answer: 'Название трека или звукового эффекта.',
-            },
-            {
-              id: 'r1-c3-200',
-              value: 200,
-              type: 'normal',
-              prompt: 'Заглушка 200: продолжите фразу из вирусного аудио.',
-              answer: 'Продолжение фразы.',
-            },
-            {
-              id: 'r1-c3-300',
-              value: 300,
-              type: 'normal',
-              prompt: 'Заглушка 300: под этот трек обычно монтируют ускоренные видео с какой подписью?',
-              answer: 'Типичный сюжет мема.',
-            },
-            {
-              id: 'r1-c3-400',
-              value: 400,
-              type: 'normal',
-              prompt: 'Заглушка 400: узнайте ремикс по первым трём секундам.',
-              answer: 'Оригинал и автор ремикса.',
-            },
-            {
-              id: 'r1-c3-500',
-              value: 500,
-              type: 'normal',
-              prompt: 'Заглушка 500: из какого мультфильма или игры взят этот легендарный звук?',
-              answer: 'Первоисточник звука.',
-            },
+            { id: 'next-100', value: 100, type: 'normal', prompt: 'Заглушка 100: что было дальше?', answer: 'Развязка.' },
+            { id: 'next-200', value: 200, type: 'normal', prompt: 'Заглушка 200: что было дальше?', answer: 'Развязка.' },
+            { id: 'next-300', value: 300, type: 'normal', prompt: 'Заглушка 300: что было дальше?', answer: 'Развязка.' },
+            { id: 'next-400', value: 400, type: 'normal', prompt: 'Заглушка 400: что было дальше?', answer: 'Развязка.' },
+            { id: 'next-500', value: 500, type: 'normal', prompt: 'Заглушка 500: что было дальше?', answer: 'Развязка.' },
           ],
         },
         {
-          id: 'cat-school',
-          title: 'Школьный вайб',
+          // Фото: media/meme-100.jpg ... media/meme-500.jpg
+          // media: { type: 'image', src: 'media/meme-100.jpg' },
+          id: 'cat-memes',
+          title: 'Название мема по фото',
           questions: [
-            {
-              id: 'r1-c4-100',
-              value: 100,
-              type: 'normal',
-              prompt: 'Заглушка 100: мем про утро понедельника и первый урок.',
-              answer: 'Правильный ответ.',
-            },
-            {
-              id: 'r1-c4-200',
-              value: 200,
-              type: 'normal',
-              prompt: 'Заглушка 200: какая надпись обычно идёт на нижней половине этого шаблона?',
-              answer: 'Текст нижней панели.',
-            },
-            {
-              id: 'r1-c4-300',
-              value: 300,
-              type: 'bonus',
-              prompt: 'Вопрос ×2 (заглушка): когда учитель сказал «достаём двойные листочки».',
-              answer: 'Название мема-реакции.',
-            },
-            {
-              id: 'r1-c4-400',
-              value: 400,
-              type: 'normal',
-              prompt: 'Заглушка 400: формула успеха для сдачи проекта за ночь до дедлайна.',
-              answer: 'Правильный ответ.',
-            },
-            {
-              id: 'r1-c4-500',
-              value: 500,
-              type: 'normal',
-              prompt: 'Заглушка 500: локальная шутка вашего класса.',
-              answer: 'Локальный ответ.',
-            },
+            { id: 'meme-100', value: 100, type: 'normal', prompt: 'Заглушка 100: как называется этот мем?', answer: 'Название мема.' },
+            { id: 'meme-200', value: 200, type: 'normal', prompt: 'Заглушка 200: как называется этот мем?', answer: 'Название мема.' },
+            { id: 'meme-300', value: 300, type: 'bonus', prompt: 'Заглушка 300: как называется этот мем?', answer: 'Название мема.' },
+            { id: 'meme-400', value: 400, type: 'normal', prompt: 'Заглушка 400: как называется этот мем?', answer: 'Название мема.' },
+            { id: 'meme-500', value: 500, type: 'normal', prompt: 'Заглушка 500: как называется этот мем?', answer: 'Название мема.' },
           ],
         },
         {
-          id: 'cat-lore',
-          title: 'Лор и тренды',
+          // Победители номинации Game of the Year на The Game Awards
+          id: 'cat-goty',
+          title: 'Игры года',
           questions: [
             {
-              id: 'r1-c5-100',
+              id: 'goty-100',
               value: 100,
               type: 'normal',
-              prompt: 'Заглушка 100: простой вопрос на знание свежего интернет-сленга.',
-              answer: 'Значение термина.',
+              prompt: 'Игра 2015 года: седой охотник на чудовищ ищет свою приёмную дочь Цири. Назовите игру.',
+              answer: 'The Witcher 3: Wild Hunt («Ведьмак 3: Дикая Охота»)',
             },
             {
-              id: 'r1-c5-200',
+              id: 'goty-200',
               value: 200,
               type: 'normal',
-              prompt: 'Заглушка 200: как называется формат коротких видео с неожиданной склейкой?',
-              answer: 'Название формата.',
+              prompt: 'Игра 2022 года от создателей Dark Souls. Придумывать её мир помогал Джордж Мартин, автор «Игры престолов».',
+              answer: 'Elden Ring',
             },
             {
-              id: 'r1-c5-300',
+              id: 'goty-300',
               value: 300,
               type: 'normal',
-              prompt: 'Заглушка 300: какой персонаж стал символом этого тренда?',
-              answer: 'Имя персонажа.',
+              prompt: 'Игра 2021 года, в которую нельзя играть одному: супруги на грани развода превращаются в кукол.',
+              answer: 'It Takes Two',
             },
             {
-              id: 'r1-c5-400',
+              id: 'goty-400',
               value: 400,
               type: 'normal',
-              prompt: 'Заглушка 400: с чего начался спор, породивший этот мем?',
-              answer: 'История происхождения.',
+              prompt: 'Игра 2025 года от французской студии: Художница каждый год пишет число, и все, кто старше, исчезают.',
+              answer: 'Clair Obscur: Expedition 33',
             },
             {
-              id: 'r1-c5-500',
+              id: 'goty-500',
               value: 500,
               type: 'normal',
-              prompt: 'Заглушка 500: сложный вопрос для настоящих знатоков мем-культуры.',
-              answer: 'Подробный ответ.',
+              prompt: 'Какая игра стала самой первой «Игрой года» на The Game Awards в 2014 году? Подсказка: её сделала студия BioWare.',
+              answer: 'Dragon Age: Inquisition',
             },
           ],
         },
