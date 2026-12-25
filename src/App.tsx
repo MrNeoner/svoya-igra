@@ -1,6 +1,7 @@
 import React, { useEffect, useReducer, useState } from 'react';
 import type { GamePack } from './types/game';
 import { loadPackFromGlobal } from './engine/packLoader';
+import { rollSpecials } from './engine/specials';
 import {
   createInitialState,
   gameReducer,
@@ -43,7 +44,7 @@ function loadInitialBoot(): {
   return {
     pack: loaded.pack,
     warning: loaded.warning,
-    initialState: saved ?? createInitialState(loaded.pack),
+    initialState: saved ?? createInitialState(loaded.pack, undefined, rollSpecials(loaded.pack)),
   };
 }
 
@@ -72,18 +73,25 @@ export const App: React.FC = () => {
     document.title = `${pack.title} — Своя Игра`;
   }, [pack.title]);
 
+  // Every new game gets a fresh random cat and auction
+  const resetGame = () =>
+    dispatch({ type: 'RESET_GAME', pack, keepTeams: true, specials: rollSpecials(pack) });
+
   const hasInProgressGame =
-    state.playedQuestionIds.length > 0 || state.teams.some((t) => t.score !== 0);
+    state.playedQuestionIds.length > 0 ||
+    state.finalState !== null ||
+    state.teams.some((t) => t.score !== 0);
 
   const currentRound = pack.rounds[state.currentRoundIndex] ?? pack.rounds[0];
   const activeTeam = state.teams.find((t) => t.id === state.activeTeamId) ?? state.teams[0] ?? null;
 
   const activeQuestionMeta = state.activeQuestion
     ? (() => {
-        const r = pack.rounds[state.activeQuestion.roundIndex];
-        const c = r?.categories[state.activeQuestion.categoryIndex];
-        const q = c?.questions[state.activeQuestion.questionIndex];
-        return c && q ? { category: c, question: q } : null;
+        const { roundIndex, categoryIndex, questionIndex, questionType } = state.activeQuestion;
+        const c = pack.rounds[roundIndex]?.categories[categoryIndex];
+        const q = c?.questions[questionIndex];
+        // The type may come from the random roll, not from the pack
+        return c && q ? { category: c, question: { ...q, type: questionType } } : null;
       })()
     : null;
 
@@ -117,12 +125,12 @@ export const App: React.FC = () => {
         onUpdateSettings={(s) => dispatch({ type: 'UPDATE_SETTINGS', settings: s })}
         onStartGame={() => {
           if (hasInProgressGame) {
-            dispatch({ type: 'RESET_GAME', pack, keepTeams: true });
+            resetGame();
           } else {
             dispatch({ type: 'START_GAME' });
           }
         }}
-        onContinueGame={() => dispatch({ type: 'START_GAME' })}
+        onContinueGame={() => dispatch({ type: 'CONTINUE_GAME' })}
       />
     );
   }
@@ -132,7 +140,7 @@ export const App: React.FC = () => {
       <PodiumScreen
         packTitle={pack.title}
         teams={state.teams}
-        onPlayAgain={() => dispatch({ type: 'RESET_GAME', pack, keepTeams: true })}
+        onPlayAgain={resetGame}
         onGoToLobby={() => dispatch({ type: 'GO_TO_LOBBY' })}
       />
     );
@@ -151,7 +159,7 @@ export const App: React.FC = () => {
         onUndo={() => dispatch({ type: 'UNDO' })}
         onGoToLobby={() => dispatch({ type: 'GO_TO_LOBBY' })}
         onGoToPodium={() => dispatch({ type: 'GO_TO_PODIUM' })}
-        onResetGame={() => dispatch({ type: 'RESET_GAME', pack, keepTeams: true })}
+        onResetGame={resetGame}
       />
 
       {state.phase === 'board' && currentRound && (

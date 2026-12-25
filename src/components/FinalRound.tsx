@@ -3,6 +3,7 @@ import type { FinalRoundConfig, FinalRoundState, FinalTheme, Team } from '../typ
 import { getFinalWagerBounds } from '../engine/gameReducer';
 import { CustomSlider } from './CustomSlider';
 import { FinalWheel } from './FinalWheel';
+import { MediaView } from './MediaView';
 import {
   IconCheck,
   IconClose,
@@ -191,13 +192,15 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
             </button>
           </div>
 
-          {activeTheme.media && activeTheme.media.type === 'image' && (
-            <div className="media-box" style={{ maxWidth: 560 }}>
-              <img src={activeTheme.media.src} alt={activeTheme.media.alt ?? 'Финал'} className="media-img" />
-            </div>
+          {activeTheme.media && (
+            <MediaView
+              media={activeTheme.media}
+              fallbackAlt="Финал"
+              stopped={finalState.answerRevealed}
+            />
           )}
 
-          <p className="question-prompt">{activeTheme.prompt}</p>
+          {activeTheme.prompt && <p className="question-prompt">{activeTheme.prompt}</p>}
 
           {hasOptions && (
             <div className="final-options-grid">
@@ -238,6 +241,10 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
                     <div className="answer-value">{activeTheme.answer}</div>
                   </div>
                 </div>
+              )}
+
+              {activeTheme.answerMedia && (
+                <MediaView media={activeTheme.answerMedia} fallbackAlt="Иллюстрация к ответу" />
               )}
 
               <div className="wagers-grid">
