@@ -560,18 +560,37 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
               </div>
 
               {activeQuestion.answerRevealed && (
-                <div className="answer-card">
-                  <div style={{ minWidth: 0, flex: 1 }}>
+                <div
+                  className={`answer-card ${question.answerMedia?.type === 'image' ? 'has-bg-image' : ''}`}
+                  onClick={
+                    question.answerMedia?.type === 'image'
+                      ? () => setZoomedImage(question.answerMedia!.src)
+                      : undefined
+                  }
+                  title={
+                    question.answerMedia?.type === 'image'
+                      ? 'Нажмите, чтобы открыть фото целиком'
+                      : undefined
+                  }
+                >
+                  {question.answerMedia && question.answerMedia.type === 'image' && (
+                    <>
+                      <img
+                        src={question.answerMedia.src}
+                        alt={question.answerMedia.alt ?? 'Иллюстрация к ответу'}
+                        className="answer-bg-img"
+                      />
+                      <div className="answer-bg-scrim" aria-hidden="true" />
+                    </>
+                  )}
+                  <div className="answer-content">
                     <div className="answer-label">Ответ</div>
                     <div className="answer-value">{question.answer}</div>
                   </div>
                   {question.answerMedia && question.answerMedia.type === 'image' && (
-                    <img
-                      src={question.answerMedia.src}
-                      alt={question.answerMedia.alt ?? 'Иллюстрация к ответу'}
-                      className="answer-thumb"
-                      onClick={() => setZoomedImage(question.answerMedia!.src)}
-                    />
+                    <span className="answer-bg-zoom" aria-hidden="true">
+                      <IconExpand size={16} />
+                    </span>
                   )}
                   {question.answerMedia && question.answerMedia.type !== 'image' && (
                     <div style={{ maxWidth: 320, width: '100%' }}>
