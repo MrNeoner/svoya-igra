@@ -5,6 +5,7 @@ import type {
   GameSettings,
   GameState,
   HistorySnapshot,
+  QuestionType,
   SpecialAssignments,
   Team,
   TeamColorId,
@@ -290,7 +291,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const question = category?.questions[action.questionIndex];
       if (!question) return state;
 
-      const questionType = state.specials[question.id] ?? question.type;
+      const questionType: QuestionType = Object.prototype.hasOwnProperty.call(state.specials, question.id)
+        ? state.specials[question.id]
+        : question.type;
       const needsSpecialSetup = questionType !== 'normal';
       const initialValue = questionType === 'bonus' ? question.value * 2 : question.value;
       const ownerTeamId = state.activeTeamId;
