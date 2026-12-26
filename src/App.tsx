@@ -13,6 +13,7 @@ import {
 import { fireCorrectConfetti } from './engine/confetti';
 import { PinGate } from './components/PinGate';
 import { LobbyScreen } from './components/LobbyScreen';
+import { AnswersMode } from './components/AnswersMode';
 import { TopBar } from './components/TopBar';
 import { GameBoard } from './components/GameBoard';
 import { TeamDock } from './components/TeamDock';
@@ -288,6 +289,15 @@ export const App: React.FC = () => {
     }
   };
 
+  const isAnswersMode = useMemo(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return params.has('answers') || window.location.hash.includes('answers');
+    } catch {
+      return false;
+    }
+  }, []);
+
   if (!unlocked) {
     return (
       <PinGate
@@ -300,6 +310,16 @@ export const App: React.FC = () => {
           }
           setUnlocked(true);
         }}
+      />
+    );
+  }
+
+  if (isAnswersMode) {
+    return (
+      <AnswersMode
+        availablePacks={availablePacks}
+        initialPackId={selectedEntry.id}
+        onSelectPack={handleSelectPack}
       />
     );
   }
