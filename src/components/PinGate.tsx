@@ -55,7 +55,7 @@ export const PinGate: React.FC<PinGateProps> = ({ expectedPin, onUnlock }) => {
           <IconLock size={22} />
         </div>
         <h1 className="pin-title">Вход в игру</h1>
-        <p className="pin-subtitle">Введите 4-значный код доступа</p>
+        <p className="pin-subtitle">Введите {expectedPin.length}-значный код доступа</p>
 
         <div className="pin-dots" aria-label="Код доступа">
           {Array.from({ length: expectedPin.length }).map((_, i) => (

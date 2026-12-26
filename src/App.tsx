@@ -29,8 +29,8 @@ declare global {
 
 const STORAGE_STATE_KEY = 'svoya-igra-state-v2';
 const SELECTED_PACK_KEY = 'svoya-igra-selected-pack-v1';
-const SESSION_UNLOCK_KEY = 'svoya-igra-unlocked';
-const ACCESS_PIN = '1111';
+const SESSION_UNLOCK_KEY = 'svoya-igra-unlocked-v2';
+const ACCESS_PIN = '749283';
 
 function getStorageKeyForPack(packId: string, externalPackId: string): string {
   return packId === externalPackId ? STORAGE_STATE_KEY : `${STORAGE_STATE_KEY}::${packId}`;
