@@ -832,15 +832,6 @@ button:disabled {
   color: var(--accent);
 }
 
-.subject-card-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--positive);
-  box-shadow: 0 0 8px rgba(76, 195, 138, 0.65);
-  flex-shrink: 0;
-}
-
 .subject-card-title {
   font-size: 13px;
   font-weight: 600;

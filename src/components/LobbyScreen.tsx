@@ -15,7 +15,6 @@ interface LobbyScreenProps {
   packWarning: string | null;
   availablePacks: SubjectPackEntry[];
   selectedPackId: string;
-  progressByPackId: Record<string, boolean>;
   onSelectPack: (packId: string) => void;
   teams: Team[];
   hasInProgressGame: boolean;
@@ -54,7 +53,6 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   packWarning,
   availablePacks,
   selectedPackId,
-  progressByPackId,
   onSelectPack,
   teams,
   hasInProgressGame,
@@ -102,7 +100,6 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
           <div className="subject-grid">
             {availablePacks.map((entry) => {
               const isSelected = entry.id === selectedPackId;
-              const inProgress = Boolean(progressByPackId[entry.id]);
               return (
                 <button
                   key={entry.id}
@@ -112,9 +109,6 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                   onClick={() => onSelectPack(entry.id)}
                 >
                   <span className="subject-card-title">{entry.shortTitle}</span>
-                  {inProgress && (
-                    <span className="subject-card-dot" title="Есть сохранённая игра" />
-                  )}
                 </button>
               );
             })}

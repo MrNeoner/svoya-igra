@@ -35,27 +35,12 @@ function getStorageKeyForPack(packId: string, externalPackId: string): string {
   return packId === externalPackId ? STORAGE_STATE_KEY : `${STORAGE_STATE_KEY}::${packId}`;
 }
 
-function hasSavedProgress(pack: GamePack, storageKey: string): boolean {
-  try {
-    const saved = hydrateState(window.localStorage.getItem(storageKey), pack);
-    if (!saved) return false;
-    return (
-      saved.playedQuestionIds.length > 0 ||
-      saved.finalState !== null ||
-      saved.teams.some((t) => t.score !== 0)
-    );
-  } catch {
-    return false;
-  }
-}
-
 interface PackSessionProps {
   pack: GamePack;
   packWarning: string | null;
   storageKey: string;
   availablePacks: SubjectPackEntry[];
   selectedPackId: string;
-  progressByPackId: Record<string, boolean>;
   onSelectPack: (packId: string) => void;
 }
 
@@ -65,7 +50,6 @@ const PackSession: React.FC<PackSessionProps> = ({
   storageKey,
   availablePacks,
   selectedPackId,
-  progressByPackId,
   onSelectPack,
 }) => {
   const [state, dispatch] = useReducer(gameReducer, undefined, () => {
@@ -122,7 +106,6 @@ const PackSession: React.FC<PackSessionProps> = ({
         packWarning={packWarning}
         availablePacks={availablePacks}
         selectedPackId={selectedPackId}
-        progressByPackId={progressByPackId}
         onSelectPack={onSelectPack}
         teams={state.teams}
         hasInProgressGame={hasInProgressGame}
@@ -305,16 +288,6 @@ export const App: React.FC = () => {
     }
   };
 
-  const progressByPackId = useMemo<Record<string, boolean>>(() => {
-    const map: Record<string, boolean> = {};
-    for (const entry of availablePacks) {
-      const key = getStorageKeyForPack(entry.pack.id, externalLoaded.pack.id);
-      map[entry.id] = hasSavedProgress(entry.pack, key);
-    }
-    return map;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [availablePacks, externalLoaded.pack.id, selectedPackId]);
-
   if (!unlocked) {
     return (
       <PinGate
@@ -339,7 +312,6 @@ export const App: React.FC = () => {
       storageKey={getStorageKeyForPack(selectedEntry.pack.id, externalLoaded.pack.id)}
       availablePacks={availablePacks}
       selectedPackId={selectedEntry.id}
-      progressByPackId={progressByPackId}
       onSelectPack={handleSelectPack}
     />
   );
