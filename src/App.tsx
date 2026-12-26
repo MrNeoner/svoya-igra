@@ -1,6 +1,7 @@
-import React, { useEffect, useReducer, useState } from 'react';
+import React, { useEffect, useMemo, useReducer, useState } from 'react';
 import type { GamePack } from './types/game';
 import { loadPackFromGlobal } from './engine/packLoader';
+import { BUILTIN_SUBJECT_PACKS, type SubjectPackEntry } from './data/subjectPacks';
 import { rollSpecials } from './engine/specials';
 import {
   createInitialState,
@@ -25,55 +26,69 @@ declare global {
 }
 
 const STORAGE_STATE_KEY = 'svoya-igra-state-v2';
+const SELECTED_PACK_KEY = 'svoya-igra-selected-pack-v1';
 const SESSION_UNLOCK_KEY = 'svoya-igra-unlocked';
 const ACCESS_PIN = '1111';
 
-function loadInitialBoot(): {
-  pack: GamePack;
-  warning: string | null;
-  initialState: ReturnType<typeof createInitialState>;
-} {
-  const loaded = loadPackFromGlobal(window.SVOYA_IGRA_PACK);
-  let saved: ReturnType<typeof hydrateState> = null;
-  try {
-    saved = hydrateState(window.localStorage.getItem(STORAGE_STATE_KEY), loaded.pack);
-  } catch {
-    saved = null;
-  }
-
-  return {
-    pack: loaded.pack,
-    warning: loaded.warning,
-    initialState: saved ?? createInitialState(loaded.pack, undefined, rollSpecials(loaded.pack)),
-  };
+function getStorageKeyForPack(packId: string, externalPackId: string): string {
+  return packId === externalPackId ? STORAGE_STATE_KEY : `${STORAGE_STATE_KEY}::${packId}`;
 }
 
-export const App: React.FC = () => {
-  const [unlocked, setUnlocked] = useState<boolean>(() => {
+function hasSavedProgress(pack: GamePack, storageKey: string): boolean {
+  try {
+    const saved = hydrateState(window.localStorage.getItem(storageKey), pack);
+    if (!saved) return false;
+    return (
+      saved.playedQuestionIds.length > 0 ||
+      saved.finalState !== null ||
+      saved.teams.some((t) => t.score !== 0)
+    );
+  } catch {
+    return false;
+  }
+}
+
+interface PackSessionProps {
+  pack: GamePack;
+  packWarning: string | null;
+  storageKey: string;
+  availablePacks: SubjectPackEntry[];
+  selectedPackId: string;
+  progressByPackId: Record<string, boolean>;
+  onSelectPack: (packId: string) => void;
+}
+
+const PackSession: React.FC<PackSessionProps> = ({
+  pack,
+  packWarning,
+  storageKey,
+  availablePacks,
+  selectedPackId,
+  progressByPackId,
+  onSelectPack,
+}) => {
+  const [state, dispatch] = useReducer(gameReducer, undefined, () => {
+    let saved: ReturnType<typeof hydrateState> = null;
     try {
-      return window.sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1';
+      saved = hydrateState(window.localStorage.getItem(storageKey), pack);
     } catch {
-      return false;
+      saved = null;
     }
+    return saved ?? createInitialState(pack, undefined, rollSpecials(pack));
   });
-  const [boot] = useState(loadInitialBoot);
-  const [pack] = useState<GamePack>(boot.pack);
-  const [packWarning] = useState<string | null>(boot.warning);
-  const [state, dispatch] = useReducer(gameReducer, boot.initialState);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_STATE_KEY, serializeState(state));
+      window.localStorage.setItem(storageKey, serializeState(state));
     } catch {
       // Ignore storage restrictions
     }
-  }, [state]);
+  }, [state, storageKey]);
 
   useEffect(() => {
     document.title = `${pack.title} — Своя Игра`;
   }, [pack.title]);
 
-  // Every new game gets a fresh random cat and auction
   const resetGame = () =>
     dispatch({ type: 'RESET_GAME', pack, keepTeams: true, specials: rollSpecials(pack) });
 
@@ -90,32 +105,19 @@ export const App: React.FC = () => {
         const { roundIndex, categoryIndex, questionIndex, questionType } = state.activeQuestion;
         const c = pack.rounds[roundIndex]?.categories[categoryIndex];
         const q = c?.questions[questionIndex];
-        // The type may come from the random roll, not from the pack
         return c && q ? { category: c, question: { ...q, type: questionType } } : null;
       })()
     : null;
-
-  if (!unlocked) {
-    return (
-      <PinGate
-        expectedPin={ACCESS_PIN}
-        onUnlock={() => {
-          try {
-            window.sessionStorage.setItem(SESSION_UNLOCK_KEY, '1');
-          } catch {
-            // ignore
-          }
-          setUnlocked(true);
-        }}
-      />
-    );
-  }
 
   if (state.phase === 'lobby') {
     return (
       <LobbyScreen
         pack={pack}
         packWarning={packWarning}
+        availablePacks={availablePacks}
+        selectedPackId={selectedPackId}
+        progressByPackId={progressByPackId}
+        onSelectPack={onSelectPack}
         teams={state.teams}
         settings={state.settings}
         hasInProgressGame={hasInProgressGame}
@@ -250,5 +252,92 @@ export const App: React.FC = () => {
         />
       )}
     </div>
+  );
+};
+
+export const App: React.FC = () => {
+  const [unlocked, setUnlocked] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const externalLoaded = useMemo(() => loadPackFromGlobal(window.SVOYA_IGRA_PACK), []);
+
+  const availablePacks = useMemo<SubjectPackEntry[]>(() => {
+    const mainEntry: SubjectPackEntry = {
+      id: externalLoaded.pack.id,
+      shortTitle: 'Основная игра',
+      badge: 'Общий пак',
+      accentHint: 'SLAY, личности, мемы, игры',
+      pack: externalLoaded.pack,
+    };
+    return [mainEntry, ...BUILTIN_SUBJECT_PACKS];
+  }, [externalLoaded.pack]);
+
+  const [selectedPackId, setSelectedPackId] = useState<string>(() => {
+    try {
+      const savedId = window.localStorage.getItem(SELECTED_PACK_KEY);
+      if (savedId && availablePacks.some((e) => e.id === savedId)) {
+        return savedId;
+      }
+    } catch {
+      // ignore
+    }
+    return availablePacks[0].id;
+  });
+
+  const selectedEntry =
+    availablePacks.find((e) => e.id === selectedPackId) ?? availablePacks[0];
+
+  const handleSelectPack = (packId: string) => {
+    if (!availablePacks.some((e) => e.id === packId)) return;
+    setSelectedPackId(packId);
+    try {
+      window.localStorage.setItem(SELECTED_PACK_KEY, packId);
+    } catch {
+      // ignore
+    }
+  };
+
+  const progressByPackId = useMemo<Record<string, boolean>>(() => {
+    const map: Record<string, boolean> = {};
+    for (const entry of availablePacks) {
+      const key = getStorageKeyForPack(entry.pack.id, externalLoaded.pack.id);
+      map[entry.id] = hasSavedProgress(entry.pack, key);
+    }
+    return map;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [availablePacks, externalLoaded.pack.id, selectedPackId]);
+
+  if (!unlocked) {
+    return (
+      <PinGate
+        expectedPin={ACCESS_PIN}
+        onUnlock={() => {
+          try {
+            window.sessionStorage.setItem(SESSION_UNLOCK_KEY, '1');
+          } catch {
+            // ignore
+          }
+          setUnlocked(true);
+        }}
+      />
+    );
+  }
+
+  return (
+    <PackSession
+      key={selectedEntry.id}
+      pack={selectedEntry.pack}
+      packWarning={selectedEntry.id === externalLoaded.pack.id ? externalLoaded.warning : null}
+      storageKey={getStorageKeyForPack(selectedEntry.pack.id, externalLoaded.pack.id)}
+      availablePacks={availablePacks}
+      selectedPackId={selectedEntry.id}
+      progressByPackId={progressByPackId}
+      onSelectPack={handleSelectPack}
+    />
   );
 };

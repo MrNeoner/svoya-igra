@@ -1,5 +1,6 @@
 import React from 'react';
 import type { GamePack, GameSettings, Team } from '../types/game';
+import type { SubjectPackEntry } from '../data/subjectPacks';
 import { countPackStats } from '../engine/packLoader';
 import {
   IconAlert,
@@ -12,6 +13,10 @@ import {
 interface LobbyScreenProps {
   pack: GamePack;
   packWarning: string | null;
+  availablePacks: SubjectPackEntry[];
+  selectedPackId: string;
+  progressByPackId: Record<string, boolean>;
+  onSelectPack: (packId: string) => void;
   teams: Team[];
   settings: GameSettings;
   hasInProgressGame: boolean;
@@ -56,6 +61,10 @@ const GAME_RULES = [
 export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   pack,
   packWarning,
+  availablePacks,
+  selectedPackId,
+  progressByPackId,
+  onSelectPack,
   teams,
   settings,
   hasInProgressGame,
@@ -89,6 +98,42 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             <span>{packWarning}</span>
           </div>
         )}
+
+        <section className="lobby-section" aria-label="Выбор предмета">
+          <div className="lobby-section-head">
+            <div>
+              <h2 className="section-title">Выбор предмета</h2>
+              <p className="section-hint">
+                Основной пак или предметы 9 класса до конца II четверти — прогресс сохраняется отдельно
+              </p>
+            </div>
+          </div>
+
+          <div className="subject-grid">
+            {availablePacks.map((entry) => {
+              const isSelected = entry.id === selectedPackId;
+              const inProgress = Boolean(progressByPackId[entry.id]);
+              return (
+                <button
+                  key={entry.id}
+                  type="button"
+                  className={`subject-card ${isSelected ? 'is-selected' : ''}`}
+                  aria-pressed={isSelected}
+                  onClick={() => onSelectPack(entry.id)}
+                >
+                  <div className="subject-card-top">
+                    <span className="subject-card-badge">{entry.badge}</span>
+                    {inProgress && (
+                      <span className="subject-card-dot" title="Есть сохранённая игра" />
+                    )}
+                  </div>
+                  <div className="subject-card-title">{entry.shortTitle}</div>
+                  <div className="subject-card-hint">{entry.accentHint}</div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
         <section className="lobby-section">
           <div className="lobby-section-head">

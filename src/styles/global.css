@@ -692,10 +692,10 @@ button:disabled {
 
 .lobby-container {
   width: 100%;
-  max-width: 1080px;
+  max-width: 1140px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 18px;
   animation: fadeRise 260ms var(--ease) both;
 }
 
@@ -745,6 +745,111 @@ button:disabled {
   background: var(--accent-soft);
   border-color: var(--accent-border);
   color: var(--accent);
+}
+
+/* ---------- SUBJECT SELECTOR (Main Menu) ---------- */
+
+.subject-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.subject-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: linear-gradient(155deg, rgba(34, 34, 38, 0.94) 0%, rgba(21, 21, 23, 0.96) 100%);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  text-align: left;
+  overflow: hidden;
+  animation: fadeRise 340ms var(--ease) both;
+  transition:
+    transform var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease);
+}
+
+.subject-card:nth-child(1) { animation-delay: 40ms; }
+.subject-card:nth-child(2) { animation-delay: 85ms; }
+.subject-card:nth-child(3) { animation-delay: 130ms; }
+.subject-card:nth-child(4) { animation-delay: 175ms; }
+.subject-card:nth-child(5) { animation-delay: 220ms; }
+
+.subject-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 236, 185, 0.14), transparent);
+  transform: translateX(-150%) skewX(-22deg);
+  pointer-events: none;
+}
+
+.subject-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+}
+
+.subject-card:hover::before {
+  animation: sheenSweep 640ms var(--ease);
+}
+
+.subject-card.is-selected {
+  background: linear-gradient(155deg, rgba(229, 169, 59, 0.16) 0%, rgba(28, 25, 20, 0.96) 100%);
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 2px 0 var(--accent),
+    0 12px 30px rgba(229, 169, 59, 0.16);
+}
+
+.subject-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.subject-card-badge {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.subject-card.is-selected .subject-card-badge {
+  color: var(--accent);
+}
+
+.subject-card-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--positive);
+  box-shadow: 0 0 8px rgba(76, 195, 138, 0.65);
+  flex-shrink: 0;
+}
+
+.subject-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.subject-card-hint {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-muted);
 }
 
 /* ---------- RULES STRIP (Before Starting) ---------- */
@@ -2291,9 +2396,18 @@ button:disabled {
   animation: championGlow 3.2s ease-in-out infinite;
 }
 
+@media (max-width: 1040px) {
+  .subject-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 860px) {
   .teams-grid {
     grid-template-columns: 1fr;
+  }
+  .subject-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .rules-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
