@@ -42,7 +42,7 @@ window.SVOYA_IGRA_PACK = {
               prompt: 'Этот победитель набрал 57,40% голосов — самый уверенный результат среди этой пятёрки. Какую номинацию SLAY 2026 он забрал?',
               media: { type: 'image', src: 'media/slay-100.jpg', alt: 'Победитель SLAY 2026' },
               answerMedia: { type: 'image', src: 'media/slay-100-answer.jpg', alt: 'Exile — Ютубер года' },
-              answer: 'Ютубер года — Exile, 57,40% голосов',
+              answer: 'Ютубер года',
             },
             {
               id: 'slay-200',
@@ -51,7 +51,7 @@ window.SVOYA_IGRA_PACK = {
               prompt: 'За какую игровую дисциплину этот стример получил статуэтку «Лучший стример» на SLAY 2026?',
               media: { type: 'image', src: 'media/slay-200.jpg', alt: 'Победитель SLAY 2026' },
               answerMedia: { type: 'image', src: 'media/slay-200-answer.jpg', alt: 'StRoGo — Лучший CS-стример' },
-              answer: 'CS — Лучший CS-стример, StRoGo, 38,36% голосов',
+              answer: 'CS',
             },
             {
               id: 'slay-300',
@@ -60,7 +60,7 @@ window.SVOYA_IGRA_PACK = {
               prompt: 'В какой номинации, посвящённой не самому стримеру, а его зрителям, он победил на SLAY 2026 — и набрал ли больше 40%?',
               media: { type: 'image', src: 'media/slay-300.jpg', alt: 'Победитель SLAY 2026' },
               answerMedia: { type: 'image', src: 'media/slay-300-answer.jpg', alt: '5opka — Аудитория года' },
-              answer: 'Аудитория года — 5opka, 39,02%, чуть меньше 40%!',
+              answer: 'Аудитория года — нет, меньше 40%',
             },
             {
               id: 'slay-400',
@@ -77,7 +77,7 @@ window.SVOYA_IGRA_PACK = {
               prompt: 'Он взял главный титул SLAY King 2026, но с самым скромным процентом в этой пятёрке. Назовите точный процент (±3%)!',
               media: { type: 'image', src: 'media/slay-500.jpg', alt: 'Победитель SLAY King 2026' },
               answerMedia: { type: 'image', src: 'media/slay-500-answer.jpg', alt: 'DangerLyoha — SLAY King' },
-              answer: '22,42% — DangerLyoha, SLAY King 2026',
+              answer: '22,42%',
             },
           ],
         },
@@ -107,7 +107,7 @@ window.SVOYA_IGRA_PACK = {
               type: 'normal',
               media: { type: 'image', src: 'media/people-300.jpg', alt: 'Кто на фото?' },
               prompt: 'Кто на фото?',
-              answer: 'Маркус Перссон, создатель Minecraft',
+              answer: 'Маркус Перссон',
             },
             {
               id: 'people-400',
@@ -276,7 +276,7 @@ window.SVOYA_IGRA_PACK = {
         prompt: 'Каким было самое первое сообщение, успешно отправленное по сети ARPANET 29 октября 1969 года?',
         options: ['HI', 'LO', 'OK', 'GO'],
         correctOptionIndex: 1,
-        answer: 'LO — пытались отправить LOGIN, но система зависла после двух букв',
+        answer: 'LO',
       },
       {
         id: 'final-2',
@@ -289,7 +289,7 @@ window.SVOYA_IGRA_PACK = {
           'Wiz Khalifa — See You Again',
         ],
         correctOptionIndex: 1,
-        answer: 'PSY — Gangnam Style, декабрь 2012 года',
+        answer: 'PSY — Gangnam Style',
       },
       {
         id: 'final-3',
@@ -297,7 +297,7 @@ window.SVOYA_IGRA_PACK = {
         prompt: 'Запечатанная копия какой игры 1985 года была продана в 2021 году за рекордные 2 миллиона долларов?',
         options: ['The Legend of Zelda', 'Super Mario 64', 'Super Mario Bros.', 'Tetris'],
         correctOptionIndex: 2,
-        answer: 'Super Mario Bros. — сделка на платформе Rally в августе 2021 года',
+        answer: 'Super Mario Bros.',
       },
       {
         id: 'final-4',
@@ -310,7 +310,7 @@ window.SVOYA_IGRA_PACK = {
           'Из древней таблицы иероглифов',
         ],
         correctOptionIndex: 1,
-        answer: 'Из японской книги рецептов суши — символы отзеркалили и пустили вертикально',
+        answer: 'Из японской книги рецептов суши',
       },
       {
         id: 'final-5',
@@ -318,7 +318,7 @@ window.SVOYA_IGRA_PACK = {
         prompt: 'Как изначально назывался сервис Twitch до ребрендинга в 2011 году?',
         options: ['Stream.tv', 'Justin.tv', 'LiveGame.tv', 'Cast.tv'],
         correctOptionIndex: 1,
-        answer: 'Justin.tv — игровой раздел выделили в отдельный сайт Twitch в 2011 году',
+        answer: 'Justin.tv',
       },
     ],
   },
