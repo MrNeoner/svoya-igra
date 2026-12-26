@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState, gameReducer, hydrateState, serializeState } from '../src/engine/gameReducer';
+import { getQuestionTimerSeconds } from '../src/engine/questionTimer';
 import { rollSpecials } from '../src/engine/specials';
 import type { GamePack, GameState, QuestionType } from '../src/types/game';
 
@@ -117,6 +118,8 @@ describe('fixed bugs', () => {
   it('continues the final from the lobby with the same wagers, even after a reload', () => {
     const pack = makePack();
     let state = gameReducer(createInitialState(pack), { type: 'START_GAME' });
+    state = gameReducer(state, { type: 'ADJUST_SCORE', teamId: state.teams[0].id, delta: 200 });
+    state = gameReducer(state, { type: 'ADJUST_SCORE', teamId: state.teams[1].id, delta: 100 });
     state = gameReducer(state, { type: 'START_FINAL', pack });
     const teamId = state.teams[0].id;
     state = gameReducer(state, { type: 'SET_FINAL_WAGER', teamId, wager: 77 });
@@ -133,6 +136,8 @@ describe('fixed bugs', () => {
   it('returns to wagers from final question preserving wagers and resetting judgements', () => {
     const pack = makePack();
     let state = gameReducer(createInitialState(pack), { type: 'START_GAME' });
+    state = gameReducer(state, { type: 'ADJUST_SCORE', teamId: state.teams[0].id, delta: 200 });
+    state = gameReducer(state, { type: 'ADJUST_SCORE', teamId: state.teams[1].id, delta: 200 });
     state = gameReducer(state, { type: 'START_FINAL', pack });
     const t0 = state.teams[0].id;
     state = gameReducer(state, { type: 'SET_FINAL_WAGER', teamId: t0, wager: 88 });
@@ -140,6 +145,7 @@ describe('fixed bugs', () => {
     state = gameReducer(state, { type: 'REVEAL_FINAL_ANSWER' });
     state = gameReducer(state, { type: 'JUDGE_FINAL_TEAM', teamId: t0, result: 'correct' });
 
+    expect(state.phase).toBe('final');
     state = gameReducer(state, { type: 'BACK_TO_FINAL_WAGERS' });
     expect(state.finalState?.step).toBe('wagers');
     expect(state.finalState?.answerRevealed).toBe(false);
@@ -147,34 +153,43 @@ describe('fixed bugs', () => {
     expect(state.finalState?.judgements[t0]).toBeNull();
   });
 
-  it('applies final wagers on both FINISH_FINAL and GO_TO_PODIUM without double-counting', () => {
+  it('excludes teams with non-positive score from final and auto-finishes on last judgement', () => {
     const pack = makePack();
     let state = gameReducer(createInitialState(pack), { type: 'START_GAME' });
     state = gameReducer(state, { type: 'ADJUST_SCORE', teamId: state.teams[0].id, delta: 500 });
     state = gameReducer(state, { type: 'ADJUST_SCORE', teamId: state.teams[1].id, delta: 400 });
+    state = gameReducer(state, { type: 'ADJUST_SCORE', teamId: state.teams[2].id, delta: -200 });
     state = gameReducer(state, { type: 'START_FINAL', pack });
     const [t0, t1, t2] = state.teams.map((t) => t.id);
+
+    // Negative team cannot place a wager or be judged
+    state = gameReducer(state, { type: 'SET_FINAL_WAGER', teamId: t2, wager: 50 });
+    expect(state.finalState?.wagers[t2]).toBe(0);
     state = gameReducer(state, { type: 'SET_FINAL_WAGER', teamId: t0, wager: 300 });
     state = gameReducer(state, { type: 'SET_FINAL_WAGER', teamId: t1, wager: 200 });
-    state = gameReducer(state, { type: 'SET_FINAL_WAGER', teamId: t2, wager: 50 });
     state = gameReducer(state, { type: 'LOCK_FINAL_WAGERS' });
     state = gameReducer(state, { type: 'REVEAL_FINAL_ANSWER' });
+
+    // First eligible team judged -> still in final
     state = gameReducer(state, { type: 'JUDGE_FINAL_TEAM', teamId: t0, result: 'correct' });
+    expect(state.phase).toBe('final');
+
+    // Last eligible team judged -> immediately jumps to podium with calculated scores!
     state = gameReducer(state, { type: 'JUDGE_FINAL_TEAM', teamId: t1, result: 'wrong' });
-    state = gameReducer(state, { type: 'JUDGE_FINAL_TEAM', teamId: t2, result: 'correct' });
+    expect(state.phase).toBe('podium');
+    expect(state.finalState).toBeNull();
+    expect(state.teams[0].score).toBe(800);
+    expect(state.teams[1].score).toBe(200);
+    expect(state.teams[2].score).toBe(-200);
+    // Calling GO_TO_PODIUM again never double-counts
+    expect(gameReducer(state, { type: 'GO_TO_PODIUM' }).teams[0].score).toBe(800);
+  });
 
-    const viaPodium = gameReducer(state, { type: 'GO_TO_PODIUM' });
-    expect(viaPodium.phase).toBe('podium');
-    expect(viaPodium.teams[0].score).toBe(800);
-    expect(viaPodium.teams[1].score).toBe(200);
-    expect(viaPodium.teams[2].score).toBe(50);
-    expect(viaPodium.finalState).toBeNull();
-    // Clicking podium again never double-counts
-    expect(gameReducer(viaPodium, { type: 'GO_TO_PODIUM' }).teams[0].score).toBe(800);
-
-    const viaFinish = gameReducer(state, { type: 'FINISH_FINAL' });
-    expect(viaFinish.teams[0].score).toBe(800);
-    expect(viaFinish.teams[1].score).toBe(200);
-    expect(viaFinish.teams[2].score).toBe(50);
+  it('uses 60s timer for tasks and 30s for regular questions', () => {
+    expect(getQuestionTimerSeconds('geometry-9-q2', 'Задача: Найдите длину вектора a(3; −4).')).toBe(60);
+    expect(getQuestionTimerSeconds('geometry-9-q2', 'Чему равен sin 90°?')).toBe(60);
+    expect(getQuestionTimerSeconds('geometry-9-q2', 'Как называются коллинеарные векторы?')).toBe(30);
+    expect(getQuestionTimerSeconds('russian-9-q2', 'Сколько запятых нужно в предложении?')).toBe(60);
+    expect(getQuestionTimerSeconds('literature-9-q2', 'Против какого народа выступил Игорь?')).toBe(30);
   });
 });

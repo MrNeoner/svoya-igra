@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { FinalRoundConfig, FinalRoundState, FinalTheme, Team } from '../types/game';
-import { getFinalWagerBounds } from '../engine/gameReducer';
+import { getFinalEligibleTeams, getFinalWagerBounds } from '../engine/gameReducer';
+import { getQuestionTimerSeconds } from '../engine/questionTimer';
 import { CustomSlider } from './CustomSlider';
 import { FinalWheel } from './FinalWheel';
 import { MediaView } from './MediaView';
@@ -15,6 +16,7 @@ import {
 } from './Icons';
 
 interface FinalRoundProps {
+  packId: string;
   config: FinalRoundConfig;
   finalState: FinalRoundState;
   teams: Team[];
@@ -31,6 +33,7 @@ interface FinalRoundProps {
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
 export const FinalRound: React.FC<FinalRoundProps> = ({
+  packId,
   config,
   finalState,
   teams,
@@ -43,21 +46,23 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
   onJudgeTeam,
   onFinishFinal,
 }) => {
-  const [remaining, setRemaining] = useState(45);
-  const [paused, setPaused] = useState(false);
-
   const remainingThemes = config.themes.filter(
     (t) => !finalState.eliminatedThemeIds.includes(t.id),
   );
   const activeTheme = config.themes.find((t) => t.id === finalState.activeThemeId) ?? remainingThemes[0] ?? config.themes[0];
+  const finalTimerSeconds = getQuestionTimerSeconds(packId, activeTheme.prompt);
+  const [remaining, setRemaining] = useState(finalTimerSeconds);
+  const [paused, setPaused] = useState(false);
+
+  const eligibleTeams = getFinalEligibleTeams(teams);
   const eliminator = teams[finalState.eliminatorTeamIndex % teams.length];
 
   useEffect(() => {
     if (finalState.step === 'question') {
-      setRemaining(45);
+      setRemaining(finalTimerSeconds);
       setPaused(false);
     }
-  }, [finalState.step]);
+  }, [finalState.step, finalTimerSeconds]);
 
   useEffect(() => {
     if (finalState.step !== 'question' || paused || finalState.answerRevealed || remaining <= 0) return;
@@ -65,9 +70,11 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
     return () => window.clearInterval(id);
   }, [finalState.step, finalState.answerRevealed, paused, remaining]);
 
-  const allJudged = teams.every(
-    (t) => finalState.judgements[t.id] === 'correct' || finalState.judgements[t.id] === 'wrong',
-  );
+  const allJudged =
+    eligibleTeams.length > 0 &&
+    eligibleTeams.every(
+      (t) => finalState.judgements[t.id] === 'correct' || finalState.judgements[t.id] === 'wrong',
+    );
   const hasOptions = Boolean(activeTheme.options && activeTheme.options.length >= 2);
 
   return (
@@ -114,12 +121,31 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
             <span className="meta-tag is-accent">Финальная тема: {activeTheme.title}</span>
             <h2 className="special-heading">Ставки команд</h2>
             <p className="special-text">
-              Команды со счётом 0 или ниже могут поставить от 1 до 100.
+              Команды с балансом 0 или ниже не участвуют в финале и ставки не делают.
             </p>
           </div>
 
           <div className="wagers-grid">
             {teams.map((team) => {
+              const excluded = team.score <= 0;
+              if (excluded) {
+                return (
+                  <div key={team.id} className="wager-card" style={{ opacity: 0.52 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+                      <div>
+                        <div style={{ fontSize: 14, fontWeight: 500 }}>{team.name}</div>
+                        <div className="tabular" style={{ fontSize: 12, color: 'var(--negative)', marginTop: 4 }}>
+                          Баланс: {team.score}
+                        </div>
+                      </div>
+                      <span className="meta-tag">Выбыла</span>
+                    </div>
+                    <p className="special-text" style={{ fontSize: 12 }}>
+                      Не участвует в финале и не делает ставку
+                    </p>
+                  </div>
+                );
+              }
               const bounds = getFinalWagerBounds(team.score);
               const wager = finalState.wagers[team.id] ?? bounds.min;
               return (
@@ -269,6 +295,19 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
 
               <div className="wagers-grid">
                 {teams.map((team) => {
+                  if (team.score <= 0) {
+                    return (
+                      <div key={team.id} className="wager-card" style={{ gap: 8, opacity: 0.5 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                          <span style={{ fontSize: 14, fontWeight: 500 }}>{team.name}</span>
+                          <span className="meta-tag">Выбыла</span>
+                        </div>
+                        <div className="tabular" style={{ fontSize: 12, color: 'var(--negative)' }}>
+                          Баланс: {team.score} — не участвует в финале
+                        </div>
+                      </div>
+                    );
+                  }
                   const wager = Math.max(0, Number(finalState.wagers[team.id] ?? 0));
                   const result = finalState.judgements[team.id];
                   const projected =
@@ -328,15 +367,19 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
                 })}
               </div>
 
-              <button
-                type="button"
-                className="btn btn-accent"
-                disabled={!allJudged}
-                onClick={onFinishFinal}
-              >
-                <IconTrophy size={16} />
-                <span>Подвести итоги</span>
-              </button>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', textAlign: 'center' }}>
+                Как только отметите ответ последней команды — сразу откроется итоговая таблица с баллами
+              </div>
+              {allJudged && (
+                <button
+                  type="button"
+                  className="btn btn-accent"
+                  onClick={onFinishFinal}
+                >
+                  <IconTrophy size={16} />
+                  <span>Подвести итоги</span>
+                </button>
+              )}
             </>
           )}
         </>

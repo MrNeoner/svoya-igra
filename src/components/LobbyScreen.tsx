@@ -1,5 +1,5 @@
 import React from 'react';
-import type { GamePack, GameSettings, Team } from '../types/game';
+import type { GamePack, Team } from '../types/game';
 import type { SubjectPackEntry } from '../data/subjectPacks';
 import { countPackStats } from '../engine/packLoader';
 import {
@@ -18,22 +18,13 @@ interface LobbyScreenProps {
   progressByPackId: Record<string, boolean>;
   onSelectPack: (packId: string) => void;
   teams: Team[];
-  settings: GameSettings;
   hasInProgressGame: boolean;
   onRenameTeam: (teamId: string, name: string) => void;
   onAddTeam: () => void;
   onRemoveTeam: (teamId: string) => void;
-  onUpdateSettings: (settings: Partial<GameSettings>) => void;
   onStartGame: () => void;
   onContinueGame: () => void;
 }
-
-const TIMER_OPTIONS = [
-  { value: 15, label: '15 с' },
-  { value: 30, label: '30 с' },
-  { value: 45, label: '45 с' },
-  { value: 0, label: 'Без таймера' },
-];
 
 const GAME_RULES = [
   {
@@ -44,7 +35,7 @@ const GAME_RULES = [
   {
     num: '2',
     title: 'Очки и таймер',
-    text: 'Верный ответ приносит номинал вопроса, неверный — списывает его. Время на ответ задаётся ниже.',
+    text: 'На обычный вопрос — 30 секунд, на задачи и разборы — 1 минута.',
   },
   {
     num: '3',
@@ -54,7 +45,7 @@ const GAME_RULES = [
   {
     num: '4',
     title: 'Финал',
-    text: 'Из 5 тем команды убирают 3, колесо выбирает решающую. Дальше — ставки и 4 варианта ответа A–D.',
+    text: 'В финале участвуют команды с плюсовым балансом. После отметок всех ответов сразу откроются итоги.',
   },
 ];
 
@@ -66,12 +57,10 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   progressByPackId,
   onSelectPack,
   teams,
-  settings,
   hasInProgressGame,
   onRenameTeam,
   onAddTeam,
   onRemoveTeam,
-  onUpdateSettings,
   onStartGame,
   onContinueGame,
 }) => {
@@ -207,22 +196,9 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
         </section>
 
         <footer className="lobby-footer">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span style={{ color: 'var(--text-secondary)', display: 'inline-flex' }}>
-              <IconTimer size={20} />
-            </span>
-            <div className="segmented" role="group" aria-label="Таймер вопроса">
-              {TIMER_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  className={`seg-btn tabular ${settings.timerSeconds === opt.value ? 'is-active' : ''}`}
-                  onClick={() => onUpdateSettings({ timerSeconds: opt.value })}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--text-secondary)', fontSize: 13 }}>
+            <IconTimer size={18} />
+            <span>Таймер: 30 с на вопрос · 60 с на задачи</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

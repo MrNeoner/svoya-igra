@@ -211,14 +211,15 @@ describe('gameReducer', () => {
     expect(state.teams[0].score).toBe(200);
   });
 
-  it('runs Final Round elimination, friendly wagers for score <= 0, and resolves to podium', () => {
+  it('runs Final Round elimination, excludes score <= 0, and resolves to podium immediately', () => {
     let state = createInitialState(DEMO_PACK);
     state = gameReducer(state, { type: 'START_GAME' });
     state = gameReducer(state, { type: 'ADJUST_SCORE', teamId: state.teams[0].id, delta: 500 });
     state = gameReducer(state, { type: 'ADJUST_SCORE', teamId: state.teams[1].id, delta: -200 });
+    state = gameReducer(state, { type: 'ADJUST_SCORE', teamId: state.teams[2].id, delta: 100 });
 
-    // Friendly classroom wager bounds when score <= 0
-    expect(getFinalWagerBounds(-200)).toEqual({ min: 1, max: 100 });
+    // Non-positive balance cannot wager in the final
+    expect(getFinalWagerBounds(-200)).toEqual({ min: 0, max: 0 });
     expect(getFinalWagerBounds(500)).toEqual({ min: 1, max: 500 });
 
     state = gameReducer(state, { type: 'START_FINAL', pack: DEMO_PACK });
@@ -245,18 +246,20 @@ describe('gameReducer', () => {
     state = gameReducer(state, { type: 'SET_FINAL_WAGER', teamId: state.teams[0].id, wager: 400 });
     state = gameReducer(state, { type: 'SET_FINAL_WAGER', teamId: state.teams[1].id, wager: 100 });
     state = gameReducer(state, { type: 'SET_FINAL_WAGER', teamId: state.teams[2].id, wager: 50 });
+    expect(state.finalState?.wagers[state.teams[1].id]).toBe(0);
     state = gameReducer(state, { type: 'LOCK_FINAL_WAGERS' });
     expect(state.finalState?.step).toBe('question');
 
     state = gameReducer(state, { type: 'JUDGE_FINAL_TEAM', teamId: state.teams[0].id, result: 'correct' });
     state = gameReducer(state, { type: 'JUDGE_FINAL_TEAM', teamId: state.teams[1].id, result: 'wrong' });
+    expect(state.phase).toBe('final');
     state = gameReducer(state, { type: 'JUDGE_FINAL_TEAM', teamId: state.teams[2].id, result: 'correct' });
-    state = gameReducer(state, { type: 'FINISH_FINAL' });
 
+    // Automatically transitions to podium immediately after the last eligible team is judged
     expect(state.phase).toBe('podium');
     expect(state.teams[0].score).toBe(900);
-    expect(state.teams[1].score).toBe(-300);
-    expect(state.teams[2].score).toBe(50);
+    expect(state.teams[1].score).toBe(-200);
+    expect(state.teams[2].score).toBe(150);
   });
 
   it('safely ignores corrupt or pack-mismatched serialized localStorage state', () => {

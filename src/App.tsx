@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useReducer, useState } from 'react';
 import type { GamePack } from './types/game';
 import { loadPackFromGlobal } from './engine/packLoader';
+import { getQuestionTimerSeconds } from './engine/questionTimer';
 import { BUILTIN_SUBJECT_PACKS, type SubjectPackEntry } from './data/subjectPacks';
 import { rollSpecials } from './engine/specials';
 import {
@@ -124,12 +125,10 @@ const PackSession: React.FC<PackSessionProps> = ({
         progressByPackId={progressByPackId}
         onSelectPack={onSelectPack}
         teams={state.teams}
-        settings={state.settings}
         hasInProgressGame={hasInProgressGame}
         onRenameTeam={(teamId, name) => dispatch({ type: 'RENAME_TEAM', teamId, name })}
         onAddTeam={() => dispatch({ type: 'ADD_TEAM' })}
         onRemoveTeam={(teamId) => dispatch({ type: 'REMOVE_TEAM', teamId })}
-        onUpdateSettings={(s) => dispatch({ type: 'UPDATE_SETTINGS', settings: s })}
         onStartGame={() => {
           if (hasInProgressGame) {
             resetGame();
@@ -203,6 +202,7 @@ const PackSession: React.FC<PackSessionProps> = ({
 
       {state.phase === 'final' && pack.finalRound && state.finalState && (
         <FinalRound
+          packId={pack.id}
           config={pack.finalRound}
           finalState={state.finalState}
           teams={state.teams}
@@ -241,7 +241,7 @@ const PackSession: React.FC<PackSessionProps> = ({
           question={activeQuestionMeta.question}
           teams={state.teams}
           activeTeamId={state.activeTeamId}
-          timerSeconds={state.settings.timerSeconds}
+          timerSeconds={getQuestionTimerSeconds(pack.id, activeQuestionMeta.question.prompt)}
           onConfirmSpecial={(teamId, value) =>
             dispatch({ type: 'CONFIRM_SPECIAL', teamId, value })
           }

@@ -101,12 +101,17 @@ export function getAuctionBounds(nominalValue: number, teamScore: number): { min
 
 export function getFinalWagerBounds(teamScore: number): { min: number; max: number } {
   if (teamScore <= 0) {
-    return { min: 1, max: 100 };
+    return { min: 0, max: 0 };
   }
   return { min: 1, max: Math.round(teamScore) };
 }
 
+export function getFinalEligibleTeams(teams: Team[]): Team[] {
+  return teams.filter((t) => t.score > 0);
+}
+
 function getDefaultFinalWager(teamScore: number): number {
+  if (teamScore <= 0) return 0;
   const bounds = getFinalWagerBounds(teamScore);
   return Math.min(bounds.max, Math.max(bounds.min, Math.round(bounds.max / 2)));
 }
@@ -115,6 +120,7 @@ function applyFinalJudgements(state: GameState): Team[] {
   if (!state.finalState) return state.teams;
   const { wagers, judgements } = state.finalState;
   return state.teams.map((t) => {
+    if (t.score <= 0) return t;
     const j = judgements[t.id];
     const rawWager = Number(wagers[t.id] ?? 0);
     const wager = Number.isFinite(rawWager) ? Math.max(0, Math.round(rawWager)) : 0;
@@ -531,8 +537,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'START_FINAL': {
       const finalConfig = action.pack.finalRound;
-      if (!finalConfig || finalConfig.themes.length === 0) {
-        return { ...state, phase: 'podium', activeQuestion: null };
+      const eligible = getFinalEligibleTeams(state.teams);
+      if (!finalConfig || finalConfig.themes.length === 0 || eligible.length === 0) {
+        return { ...state, phase: 'podium', activeQuestion: null, finalState: null };
       }
 
       const initialWagers: Record<string, number> = {};
@@ -542,6 +549,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         initialJudgements[team.id] = null;
       });
 
+      const firstEligibleIdx = Math.max(0, state.teams.findIndex((t) => t.score > 0));
       const onlyOneTheme = finalConfig.themes.length === 1;
       const exactlyTwoThemes = finalConfig.themes.length === 2;
       return {
@@ -552,7 +560,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           step: onlyOneTheme ? 'wagers' : exactlyTwoThemes ? 'wheel' : 'eliminate',
           eliminatedThemeIds: [],
           activeThemeId: onlyOneTheme ? finalConfig.themes[0].id : null,
-          eliminatorTeamIndex: 0,
+          eliminatorTeamIndex: firstEligibleIdx,
           wagers: initialWagers,
           judgements: initialJudgements,
           answerRevealed: false,
@@ -591,12 +599,21 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         };
       }
 
+      let nextIdx = state.finalState.eliminatorTeamIndex;
+      for (let i = 1; i <= state.teams.length; i++) {
+        const cand = (state.finalState.eliminatorTeamIndex + i) % state.teams.length;
+        if (state.teams[cand].score > 0) {
+          nextIdx = cand;
+          break;
+        }
+      }
+
       return {
         ...state,
         finalState: {
           ...state.finalState,
           eliminatedThemeIds: nextEliminated,
-          eliminatorTeamIndex: (state.finalState.eliminatorTeamIndex + 1) % state.teams.length,
+          eliminatorTeamIndex: nextIdx,
         },
       };
     }
@@ -616,7 +633,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case 'SET_FINAL_WAGER': {
       if (!state.finalState) return state;
       const team = state.teams.find((t) => t.id === action.teamId);
-      if (!team) return state;
+      if (!team || team.score <= 0) return state;
       const bounds = getFinalWagerBounds(team.score);
       const clamped = Math.max(bounds.min, Math.min(bounds.max, Math.round(action.wager || bounds.min)));
       return {
@@ -672,16 +689,38 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'JUDGE_FINAL_TEAM': {
       if (!state.finalState) return state;
-      return {
+      const team = state.teams.find((t) => t.id === action.teamId);
+      if (!team || team.score <= 0) return state;
+
+      const nextJudgements = {
+        ...state.finalState.judgements,
+        [action.teamId]: action.result,
+      };
+      const nextState: GameState = {
         ...state,
         finalState: {
           ...state.finalState,
-          judgements: {
-            ...state.finalState.judgements,
-            [action.teamId]: action.result,
-          },
+          judgements: nextJudgements,
         },
       };
+
+      const eligible = getFinalEligibleTeams(state.teams);
+      const allEligibleJudged =
+        eligible.length > 0 &&
+        eligible.every((t) => nextJudgements[t.id] === 'correct' || nextJudgements[t.id] === 'wrong');
+
+      if (allEligibleJudged) {
+        return {
+          ...nextState,
+          teams: applyFinalJudgements(nextState),
+          history: pushHistory(state),
+          phase: 'podium',
+          finalState: null,
+          activeQuestion: null,
+        };
+      }
+
+      return nextState;
     }
 
     case 'FINISH_FINAL': {
