@@ -254,7 +254,9 @@ export const AnswersMode: React.FC<AnswersModeProps> = ({
                         onClick={() => toggleItem(theme.id)}
                       >
                         <span className="answers-points is-high">{theme.title}</span>
-                        <span className="answers-prompt-preview">{theme.prompt}</span>
+                        <span className="answers-prompt-preview">
+                          {theme.prompt.split('\n').join(' · ')}
+                        </span>
                         <span className="answers-toggle-hint">
                           {open ? 'Скрыть' : 'Ответ'}
                         </span>
@@ -262,6 +264,12 @@ export const AnswersMode: React.FC<AnswersModeProps> = ({
 
                       {open && (
                         <div className="answers-item-body">
+                          {theme.prompt && theme.prompt.includes('\n') && (
+                            <FormattedPrompt
+                              text={theme.prompt}
+                              className="answers-formatted-prompt"
+                            />
+                          )}
                           {theme.options && theme.options.length > 0 && (
                             <div className="answers-options-grid">
                               {theme.options.map((opt, idx) => {

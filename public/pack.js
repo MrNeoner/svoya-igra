@@ -74,7 +74,7 @@ window.SVOYA_IGRA_PACK = {
               id: 'slay-500',
               value: 500,
               type: 'normal',
-              prompt: 'Он взял главный титул SLAY King 2026, но с самым скромным процентом в этой пятёрке. Назовите точный процент (±3%)!',
+              prompt: 'Он взял главный титул SLAY King 2026, но с самым скромным процентом в этой пятёрке. Назовите его процент голосов с точностью до ±3%!',
               media: { type: 'image', src: 'media/slay-500.jpg', alt: 'Победитель SLAY King 2026' },
               answerMedia: { type: 'image', src: 'media/slay-500-answer.jpg', alt: 'DangerLyoha — SLAY King' },
               answer: '22,42%',
@@ -211,7 +211,7 @@ window.SVOYA_IGRA_PACK = {
               id: 'meme-400',
               value: 400,
               type: 'normal',
-              prompt: 'Благодаря какой игре у Йосыпа появилось кучу мемов?',
+              prompt: 'Благодаря какой игре у Йосыпа появилась куча мемов?',
               answer: 'Майнкрафт',
             },
             {
