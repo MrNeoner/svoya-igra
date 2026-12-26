@@ -129,4 +129,52 @@ describe('fixed bugs', () => {
     expect(state.finalState?.wagers[teamId]).toBe(77);
     expect(state.finalState?.judgements[state.teams[3].id]).toBeNull();
   });
+
+  it('returns to wagers from final question preserving wagers and resetting judgements', () => {
+    const pack = makePack();
+    let state = gameReducer(createInitialState(pack), { type: 'START_GAME' });
+    state = gameReducer(state, { type: 'START_FINAL', pack });
+    const t0 = state.teams[0].id;
+    state = gameReducer(state, { type: 'SET_FINAL_WAGER', teamId: t0, wager: 88 });
+    state = gameReducer(state, { type: 'LOCK_FINAL_WAGERS' });
+    state = gameReducer(state, { type: 'REVEAL_FINAL_ANSWER' });
+    state = gameReducer(state, { type: 'JUDGE_FINAL_TEAM', teamId: t0, result: 'correct' });
+
+    state = gameReducer(state, { type: 'BACK_TO_FINAL_WAGERS' });
+    expect(state.finalState?.step).toBe('wagers');
+    expect(state.finalState?.answerRevealed).toBe(false);
+    expect(state.finalState?.wagers[t0]).toBe(88);
+    expect(state.finalState?.judgements[t0]).toBeNull();
+  });
+
+  it('applies final wagers on both FINISH_FINAL and GO_TO_PODIUM without double-counting', () => {
+    const pack = makePack();
+    let state = gameReducer(createInitialState(pack), { type: 'START_GAME' });
+    state = gameReducer(state, { type: 'ADJUST_SCORE', teamId: state.teams[0].id, delta: 500 });
+    state = gameReducer(state, { type: 'ADJUST_SCORE', teamId: state.teams[1].id, delta: 400 });
+    state = gameReducer(state, { type: 'START_FINAL', pack });
+    const [t0, t1, t2] = state.teams.map((t) => t.id);
+    state = gameReducer(state, { type: 'SET_FINAL_WAGER', teamId: t0, wager: 300 });
+    state = gameReducer(state, { type: 'SET_FINAL_WAGER', teamId: t1, wager: 200 });
+    state = gameReducer(state, { type: 'SET_FINAL_WAGER', teamId: t2, wager: 50 });
+    state = gameReducer(state, { type: 'LOCK_FINAL_WAGERS' });
+    state = gameReducer(state, { type: 'REVEAL_FINAL_ANSWER' });
+    state = gameReducer(state, { type: 'JUDGE_FINAL_TEAM', teamId: t0, result: 'correct' });
+    state = gameReducer(state, { type: 'JUDGE_FINAL_TEAM', teamId: t1, result: 'wrong' });
+    state = gameReducer(state, { type: 'JUDGE_FINAL_TEAM', teamId: t2, result: 'correct' });
+
+    const viaPodium = gameReducer(state, { type: 'GO_TO_PODIUM' });
+    expect(viaPodium.phase).toBe('podium');
+    expect(viaPodium.teams[0].score).toBe(800);
+    expect(viaPodium.teams[1].score).toBe(200);
+    expect(viaPodium.teams[2].score).toBe(50);
+    expect(viaPodium.finalState).toBeNull();
+    // Clicking podium again never double-counts
+    expect(gameReducer(viaPodium, { type: 'GO_TO_PODIUM' }).teams[0].score).toBe(800);
+
+    const viaFinish = gameReducer(state, { type: 'FINISH_FINAL' });
+    expect(viaFinish.teams[0].score).toBe(800);
+    expect(viaFinish.teams[1].score).toBe(200);
+    expect(viaFinish.teams[2].score).toBe(50);
+  });
 });

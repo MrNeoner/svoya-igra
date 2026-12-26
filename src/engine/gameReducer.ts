@@ -111,6 +111,23 @@ function getDefaultFinalWager(teamScore: number): number {
   return Math.min(bounds.max, Math.max(bounds.min, Math.round(bounds.max / 2)));
 }
 
+function applyFinalJudgements(state: GameState): Team[] {
+  if (!state.finalState) return state.teams;
+  const { wagers, judgements } = state.finalState;
+  return state.teams.map((t) => {
+    const j = judgements[t.id];
+    const rawWager = Number(wagers[t.id] ?? 0);
+    const wager = Number.isFinite(rawWager) ? Math.max(0, Math.round(rawWager)) : 0;
+    if (j === 'correct') {
+      return { ...t, score: t.score + wager, correctCount: t.correctCount + 1 };
+    }
+    if (j === 'wrong') {
+      return { ...t, score: t.score - wager };
+    }
+    return t;
+  });
+}
+
 export type GameAction =
   | { type: 'RENAME_TEAM'; teamId: string; name: string }
   | { type: 'CYCLE_TEAM_STYLE'; teamId: string; field: 'color' | 'shape' | 'icon' }
@@ -139,6 +156,7 @@ export type GameAction =
   | { type: 'SELECT_WHEEL_THEME'; themeId: string }
   | { type: 'SET_FINAL_WAGER'; teamId: string; wager: number }
   | { type: 'LOCK_FINAL_WAGERS' }
+  | { type: 'BACK_TO_FINAL_WAGERS' }
   | { type: 'REVEAL_FINAL_ANSWER' }
   | { type: 'JUDGE_FINAL_TEAM'; teamId: string; result: 'correct' | 'wrong' }
   | { type: 'FINISH_FINAL' }
@@ -624,6 +642,23 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       };
     }
 
+    case 'BACK_TO_FINAL_WAGERS': {
+      if (!state.finalState) return state;
+      const resetJudgements: Record<string, 'correct' | 'wrong' | null> = {};
+      state.teams.forEach((team) => {
+        resetJudgements[team.id] = null;
+      });
+      return {
+        ...state,
+        finalState: {
+          ...state.finalState,
+          step: 'wagers',
+          answerRevealed: false,
+          judgements: resetJudgements,
+        },
+      };
+    }
+
     case 'REVEAL_FINAL_ANSWER': {
       if (!state.finalState) return state;
       return {
@@ -651,21 +686,11 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'FINISH_FINAL': {
       if (!state.finalState) return { ...state, phase: 'podium' };
-      const { wagers, judgements } = state.finalState;
-      const nextTeams = state.teams.map((t) => {
-        const j = judgements[t.id];
-        const wager = wagers[t.id] ?? 0;
-        if (j === 'correct') {
-          return { ...t, score: t.score + wager, correctCount: t.correctCount + 1 };
-        }
-        if (j === 'wrong') {
-          return { ...t, score: t.score - wager };
-        }
-        return t;
-      });
+      const nextTeams = applyFinalJudgements(state);
       return {
         ...state,
         teams: nextTeams,
+        history: pushHistory(state),
         phase: 'podium',
         finalState: null,
         activeQuestion: null,
@@ -673,9 +698,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'GO_TO_PODIUM': {
+      const shouldApplyFinal = state.phase === 'final' && state.finalState !== null;
       return {
         ...state,
+        teams: shouldApplyFinal ? applyFinalJudgements(state) : state.teams,
+        history: shouldApplyFinal ? pushHistory(state) : state.history,
         phase: 'podium',
+        finalState: null,
         activeQuestion: null,
       };
     }

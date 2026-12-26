@@ -27,7 +27,6 @@ interface QuestionStageProps {
   timerSeconds: number;
   onConfirmSpecial: (teamId: string, value: number) => void;
   onSelectAnsweringTeam: (teamId: string | null) => void;
-  onPassToSteal: (teamId: string) => void;
   onRevealAnswer: () => void;
   onJudgeAnswer: (teamId: string, isCorrect: boolean) => void;
   onClose: (markPlayed?: boolean) => void;
@@ -42,7 +41,6 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
   timerSeconds,
   onConfirmSpecial,
   onSelectAnsweringTeam,
-  onPassToSteal,
   onRevealAnswer,
   onJudgeAnswer,
   onClose,
@@ -176,13 +174,6 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
       ) {
         e.preventDefault();
         onJudgeAnswer(activeQuestion.selectedTeamId, false);
-      } else if (
-        e.key.toLowerCase() === 'p' &&
-        activeQuestion.selectedTeamId &&
-        !activeQuestion.resolvedByTeamId
-      ) {
-        e.preventDefault();
-        onPassToSteal(activeQuestion.selectedTeamId);
       }
     };
 
@@ -192,7 +183,6 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
     activeQuestion,
     onClose,
     onJudgeAnswer,
-    onPassToSteal,
     onRevealAnswer,
     onSelectAnsweringTeam,
     teams,
@@ -255,11 +245,6 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
       !activeQuestion.wrongTeamIds.includes(t.id) &&
       (!activeQuestion.assignedTeamId || activeQuestion.assignedTeamId === t.id),
   ).length;
-
-  const canPassToSteal =
-    !activeQuestion.resolvedByTeamId &&
-    Boolean(activeQuestion.selectedTeamId) &&
-    remainingTeamsCount > 1;
 
   const wrongLabel =
     question.type === 'bonus' ? 'Неверно (0)' : `Неверно (−${activeQuestion.effectiveValue})`;
@@ -647,21 +632,6 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
             <div className="footer-group">
               {!activeQuestion.resolvedByTeamId && (
                 <>
-                  {canPassToSteal && (
-                    <button
-                      type="button"
-                      className="btn btn-steal"
-                      title="Передать на перехват без штрафа (P)"
-                      onClick={() => {
-                        if (activeQuestion.selectedTeamId) {
-                          onPassToSteal(activeQuestion.selectedTeamId);
-                        }
-                      }}
-                    >
-                      <span>Не знают</span>
-                    </button>
-                  )}
-
                   <button
                     type="button"
                     className="btn btn-negative tabular"

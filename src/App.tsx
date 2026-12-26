@@ -209,6 +209,7 @@ const PackSession: React.FC<PackSessionProps> = ({
           }
           onSetWager={(teamId, wager) => dispatch({ type: 'SET_FINAL_WAGER', teamId, wager })}
           onLockWagers={() => dispatch({ type: 'LOCK_FINAL_WAGERS' })}
+          onBackToWagers={() => dispatch({ type: 'BACK_TO_FINAL_WAGERS' })}
           onRevealAnswer={() => dispatch({ type: 'REVEAL_FINAL_ANSWER' })}
           onJudgeTeam={(teamId, result) => {
             if (result === 'correct') fireCorrectConfetti();
@@ -242,7 +243,6 @@ const PackSession: React.FC<PackSessionProps> = ({
           onSelectAnsweringTeam={(teamId) =>
             dispatch({ type: 'SELECT_ANSWERING_TEAM', teamId })
           }
-          onPassToSteal={(teamId) => dispatch({ type: 'PASS_TO_STEAL', teamId })}
           onRevealAnswer={() => dispatch({ type: 'REVEAL_ANSWER' })}
           onJudgeAnswer={(teamId, isCorrect) => {
             if (isCorrect) fireCorrectConfetti();

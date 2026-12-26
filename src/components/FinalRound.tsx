@@ -22,6 +22,7 @@ interface FinalRoundProps {
   onSelectWheelTheme: (themeId: string) => void;
   onSetWager: (teamId: string, wager: number) => void;
   onLockWagers: () => void;
+  onBackToWagers: () => void;
   onRevealAnswer: () => void;
   onJudgeTeam: (teamId: string, result: 'correct' | 'wrong') => void;
   onFinishFinal: () => void;
@@ -37,6 +38,7 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
   onSelectWheelTheme,
   onSetWager,
   onLockWagers,
+  onBackToWagers,
   onRevealAnswer,
   onJudgeTeam,
   onFinishFinal,
@@ -51,12 +53,21 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
   const eliminator = teams[finalState.eliminatorTeamIndex % teams.length];
 
   useEffect(() => {
+    if (finalState.step === 'question') {
+      setRemaining(45);
+      setPaused(false);
+    }
+  }, [finalState.step]);
+
+  useEffect(() => {
     if (finalState.step !== 'question' || paused || finalState.answerRevealed || remaining <= 0) return;
     const id = window.setInterval(() => setRemaining((p) => Math.max(0, p - 1)), 1000);
     return () => window.clearInterval(id);
   }, [finalState.step, finalState.answerRevealed, paused, remaining]);
 
-  const allJudged = teams.every((t) => finalState.judgements[t.id] !== null);
+  const allJudged = teams.every(
+    (t) => finalState.judgements[t.id] === 'correct' || finalState.judgements[t.id] === 'wrong',
+  );
   const hasOptions = Boolean(activeTheme.options && activeTheme.options.length >= 2);
 
   return (
@@ -174,7 +185,16 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
 
       {finalState.step === 'question' && (
         <>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ height: 36, padding: '0 12px', fontSize: 12 }}
+              onClick={onBackToWagers}
+              title="Вернуться к изменению ставок"
+            >
+              <span>← К ставкам</span>
+            </button>
             <span className="meta-tag is-accent">{activeTheme.title}</span>
             <button
               type="button"
@@ -249,15 +269,39 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
 
               <div className="wagers-grid">
                 {teams.map((team) => {
-                  const wager = finalState.wagers[team.id] ?? 0;
+                  const wager = Math.max(0, Number(finalState.wagers[team.id] ?? 0));
                   const result = finalState.judgements[team.id];
+                  const projected =
+                    result === 'correct'
+                      ? team.score + wager
+                      : result === 'wrong'
+                        ? team.score - wager
+                        : team.score;
                   return (
                     <div key={team.id} className="wager-card" style={{ gap: 12 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                         <span style={{ fontSize: 14, fontWeight: 500 }}>{team.name}</span>
                         <span className="tabular" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                           Ставка: {wager}
                         </span>
+                      </div>
+                      <div
+                        className="tabular"
+                        style={{
+                          fontSize: 12,
+                          color:
+                            result === 'correct'
+                              ? 'var(--positive)'
+                              : result === 'wrong'
+                                ? 'var(--negative)'
+                                : 'var(--text-muted)',
+                        }}
+                      >
+                        {result === 'correct'
+                          ? `${team.score} → ${projected} (+${wager})`
+                          : result === 'wrong'
+                            ? `${team.score} → ${projected} (−${wager})`
+                            : `Счёт: ${team.score} — отметьте ответ`}
                       </div>
                       <div style={{ display: 'flex', gap: 8 }}>
                         <button
