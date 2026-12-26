@@ -74,7 +74,12 @@ const PackSession: React.FC<PackSessionProps> = ({
     } catch {
       saved = null;
     }
-    return saved ?? createInitialState(pack, undefined, rollSpecials(pack));
+    if (saved) {
+      // Always land on the main menu when opening the site or switching subjects,
+      // while keeping all saved progress intact for "Продолжить".
+      return { ...saved, phase: 'lobby' as const, activeQuestion: null };
+    }
+    return createInitialState(pack, undefined, rollSpecials(pack));
   });
 
   useEffect(() => {
@@ -269,9 +274,7 @@ export const App: React.FC = () => {
   const availablePacks = useMemo<SubjectPackEntry[]>(() => {
     const mainEntry: SubjectPackEntry = {
       id: externalLoaded.pack.id,
-      shortTitle: 'Основная игра',
-      badge: 'Общий пак',
-      accentHint: 'SLAY, личности, мемы, игры',
+      shortTitle: 'Тест',
       pack: externalLoaded.pack,
     };
     return [mainEntry, ...BUILTIN_SUBJECT_PACKS];

@@ -82,8 +82,9 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
       <div className="lobby-container">
         <header className="lobby-header">
           <div>
-            <h1 className="lobby-title">{pack.title}</h1>
-            {pack.subtitle && <p className="lobby-subtitle">{pack.subtitle}</p>}
+            <h1 className="lobby-title">
+              {selectedPackId === availablePacks[0]?.id ? 'Тест' : pack.title}
+            </h1>
             <div className="lobby-meta-line tabular">
               <span className="lobby-meta-pill">Тем: {stats.categories}</span>
               <span className="lobby-meta-pill">Вопросов: {stats.questions}</span>
@@ -104,7 +105,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             <div>
               <h2 className="section-title">Выбор предмета</h2>
               <p className="section-hint">
-                Основной пак или предметы 9 класса до конца II четверти — прогресс сохраняется отдельно
+                Выберите игру — прогресс сохраняется отдельно для каждого предмета
               </p>
             </div>
           </div>
@@ -121,14 +122,10 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                   aria-pressed={isSelected}
                   onClick={() => onSelectPack(entry.id)}
                 >
-                  <div className="subject-card-top">
-                    <span className="subject-card-badge">{entry.badge}</span>
-                    {inProgress && (
-                      <span className="subject-card-dot" title="Есть сохранённая игра" />
-                    )}
-                  </div>
-                  <div className="subject-card-title">{entry.shortTitle}</div>
-                  <div className="subject-card-hint">{entry.accentHint}</div>
+                  <span className="subject-card-title">{entry.shortTitle}</span>
+                  {inProgress && (
+                    <span className="subject-card-dot" title="Есть сохранённая игра" />
+                  )}
                 </button>
               );
             })}
