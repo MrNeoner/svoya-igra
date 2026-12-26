@@ -3,6 +3,7 @@ import type { ActiveQuestionState, Category, MediaAsset, Question, Team } from '
 import { getAuctionBounds } from '../engine/gameReducer';
 import { CustomSlider } from './CustomSlider';
 import { AudioPlayer } from './MediaView';
+import { FormattedPrompt } from './FormattedPrompt';
 import {
   IconAuction,
   IconBonus,
@@ -558,7 +559,10 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
                         {activeQuestion.effectiveValue} очков
                       </span>
                     </div>
-                    <p className="question-prompt is-in-card">{question.prompt}</p>
+                    <FormattedPrompt
+                      text={question.prompt}
+                      className="question-prompt is-in-card"
+                    />
                   </div>
                 )}
               </div>

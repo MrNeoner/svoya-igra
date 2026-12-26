@@ -5,6 +5,7 @@ import { getQuestionTimerSeconds } from '../engine/questionTimer';
 import { CustomSlider } from './CustomSlider';
 import { FinalWheel } from './FinalWheel';
 import { MediaView } from './MediaView';
+import { FormattedPrompt } from './FormattedPrompt';
 import {
   IconCheck,
   IconClose,
@@ -246,7 +247,9 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
             />
           )}
 
-          {activeTheme.prompt && <p className="question-prompt">{activeTheme.prompt}</p>}
+          {activeTheme.prompt && (
+            <FormattedPrompt text={activeTheme.prompt} className="question-prompt" />
+          )}
 
           {hasOptions && (
             <div className="final-options-grid">

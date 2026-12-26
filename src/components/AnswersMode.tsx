@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import type { SubjectPackEntry } from '../data/subjectPacks';
+import { FormattedPrompt } from './FormattedPrompt';
 import { IconCheck, IconClose, IconEye, IconGrid } from './Icons';
 
 interface AnswersModeProps {
@@ -189,7 +190,9 @@ export const AnswersMode: React.FC<AnswersModeProps> = ({
                           {q.value}
                         </span>
                         <span className="answers-prompt-preview">
-                          {q.prompt || q.media?.alt || 'Вопрос с изображением'}
+                          {q.prompt
+                            ? q.prompt.split('\n').join(' · ')
+                            : q.media?.alt || 'Вопрос с изображением'}
                         </span>
                         <span className="answers-toggle-hint">
                           {open ? 'Скрыть' : 'Ответ'}
@@ -198,6 +201,12 @@ export const AnswersMode: React.FC<AnswersModeProps> = ({
 
                       {open && (
                         <div className="answers-item-body">
+                          {q.prompt && q.prompt.includes('\n') && (
+                            <FormattedPrompt
+                              text={q.prompt}
+                              className="answers-formatted-prompt"
+                            />
+                          )}
                           {q.media?.type === 'image' && (
                             <img
                               src={q.media.src}
