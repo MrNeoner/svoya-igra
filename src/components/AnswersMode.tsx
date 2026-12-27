@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import type { SubjectPackEntry } from '../data/subjectPacks';
 import type { M3Mode } from './SettingsModal';
 import { FormattedPrompt } from './FormattedPrompt';
+import { MathText } from './MathText';
 import { M3_SHAPE_SEQUENCE, M3Shape } from './M3Shapes';
 import {
   IconCheck,
@@ -230,9 +231,11 @@ export const AnswersMode: React.FC<AnswersModeProps> = ({
                           {q.value}
                         </span>
                         <span className="answers-prompt-preview">
-                          {q.prompt
-                            ? q.prompt.split('\n').join(' · ')
-                            : q.media?.alt || 'Вопрос с изображением'}
+                          {q.prompt ? (
+                            <MathText text={q.prompt.split('\n').join(' · ')} />
+                          ) : (
+                            q.media?.alt || 'Вопрос с изображением'
+                          )}
                         </span>
                         <span className="answers-toggle-hint">
                           {open ? 'Скрыть' : 'Ответ'}
@@ -256,11 +259,15 @@ export const AnswersMode: React.FC<AnswersModeProps> = ({
                           )}
                           <div className="answers-box">
                             <div className="answer-label">Правильный ответ</div>
-                            <div className="answers-box-value">{q.answer}</div>
+                            <div className="answers-box-value">
+                              <MathText text={q.answer} />
+                            </div>
                             {q.solution && (
                               <div className="answer-solution">
                                 <span className="answer-solution-tag">Решение</span>
-                                <span className="answer-solution-text tabular">{q.solution}</span>
+                                <span className="answer-solution-text tabular">
+                                  <MathText text={q.solution} />
+                                </span>
                               </div>
                             )}
                             {q.answerMedia?.type === 'image' && (
@@ -301,7 +308,7 @@ export const AnswersMode: React.FC<AnswersModeProps> = ({
                       >
                         <span className="answers-points is-high">{theme.title}</span>
                         <span className="answers-prompt-preview">
-                          {theme.prompt.split('\n').join(' · ')}
+                          <MathText text={theme.prompt.split('\n').join(' · ')} />
                         </span>
                         <span className="answers-toggle-hint">
                           {open ? 'Скрыть' : 'Ответ'}
@@ -332,7 +339,9 @@ export const AnswersMode: React.FC<AnswersModeProps> = ({
                                         OPTION_LETTERS[idx] ?? idx + 1
                                       )}
                                     </span>
-                                    <span>{opt}</span>
+                                    <span>
+                                      <MathText text={opt} />
+                                    </span>
                                   </div>
                                 );
                               })}
@@ -341,11 +350,15 @@ export const AnswersMode: React.FC<AnswersModeProps> = ({
 
                           <div className="answers-box">
                             <div className="answer-label">Правильный ответ</div>
-                            <div className="answers-box-value">{theme.answer}</div>
+                            <div className="answers-box-value">
+                              <MathText text={theme.answer} />
+                            </div>
                             {theme.solution && (
                               <div className="answer-solution">
                                 <span className="answer-solution-tag">Решение</span>
-                                <span className="answer-solution-text tabular">{theme.solution}</span>
+                                <span className="answer-solution-text tabular">
+                                  <MathText text={theme.solution} />
+                                </span>
                               </div>
                             )}
                           </div>

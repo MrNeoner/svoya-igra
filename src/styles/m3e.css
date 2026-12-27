@@ -1515,10 +1515,15 @@
 }
 
 .answer-solution-text {
-  font-size: clamp(15px, 1.35vw, 18px);
+  font-size: clamp(15px, 1.35vw, 19px);
   font-weight: 500;
   color: var(--text-primary);
-  line-height: 1.45;
+  line-height: 1.55;
+}
+
+.m3-math-inline .katex {
+  font-size: 1.08em;
+  color: inherit;
 }
 
 @media (max-width: 900px) {

@@ -1,4 +1,5 @@
 import React from 'react';
+import { MathText } from './MathText';
 
 interface FormattedPromptProps {
   text: string;
@@ -22,7 +23,11 @@ export const FormattedPrompt: React.FC<FormattedPromptProps> = ({ text, classNam
     .filter((l) => l.length > 0);
 
   if (lines.length <= 1) {
-    return <p className={className}>{text}</p>;
+    return (
+      <p className={className}>
+        <MathText text={text} />
+      </p>
+    );
   }
 
   // Group consecutive list/item lines together for clean spacing
@@ -50,7 +55,9 @@ export const FormattedPrompt: React.FC<FormattedPromptProps> = ({ text, classNam
                 return (
                   <div key={iIdx} className="prompt-item-row">
                     <span className="prompt-item-marker tabular">{marker}</span>
-                    <span className="prompt-item-text">{body}</span>
+                    <span className="prompt-item-text">
+                      <MathText text={body} />
+                    </span>
                   </div>
                 );
               })}
@@ -61,7 +68,7 @@ export const FormattedPrompt: React.FC<FormattedPromptProps> = ({ text, classNam
         if (block.kind === 'quote') {
           return (
             <div key={bIdx} className="prompt-quote">
-              {block.items[0]}
+              <MathText text={block.items[0]} />
             </div>
           );
         }
@@ -69,7 +76,7 @@ export const FormattedPrompt: React.FC<FormattedPromptProps> = ({ text, classNam
         if (block.kind === 'given') {
           return (
             <div key={bIdx} className="prompt-given tabular">
-              {block.items[0]}
+              <MathText text={block.items[0]} />
             </div>
           );
         }
@@ -79,7 +86,7 @@ export const FormattedPrompt: React.FC<FormattedPromptProps> = ({ text, classNam
             key={bIdx}
             className={`prompt-line ${bIdx > 0 && bIdx === blocks.length - 1 && blocks.length >= 3 ? 'is-tail' : ''}`}
           >
-            {block.items[0]}
+            <MathText text={block.items[0]} />
           </p>
         );
       })}

@@ -8,6 +8,7 @@ import { FinalWheel } from './FinalWheel';
 import { MediaView } from './MediaView';
 import { FormattedPrompt } from './FormattedPrompt';
 import { GeometryDiagram, hasGeometryDiagram } from './GeometryDiagram';
+import { MathText } from './MathText';
 import { M3_SHAPE_SEQUENCE, M3Shape, M3WavyTimer } from './M3Shapes';
 import {
   IconArrowLeft,
@@ -322,7 +323,9 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
                     <span className="final-option-letter">
                       {isCorrect ? <IconCheck size={16} /> : OPTION_LETTERS[idx] ?? idx + 1}
                     </span>
-                    <span className="final-option-text">{opt}</span>
+                    <span className="final-option-text">
+                      <MathText text={opt} />
+                    </span>
                   </div>
                 );
               })}
@@ -340,11 +343,15 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
                 <div className="answer-card" style={{ width: '100%', maxWidth: 920 }}>
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div className="answer-label">Ответ</div>
-                    <div className="answer-value">{activeTheme.answer}</div>
+                    <div className="answer-value">
+                      <MathText text={activeTheme.answer} />
+                    </div>
                     {activeTheme.solution && (
                       <div className="answer-solution">
                         <span className="answer-solution-tag">Решение</span>
-                        <span className="answer-solution-text tabular">{activeTheme.solution}</span>
+                        <span className="answer-solution-text tabular">
+                          <MathText text={activeTheme.solution} />
+                        </span>
                       </div>
                     )}
                   </div>
