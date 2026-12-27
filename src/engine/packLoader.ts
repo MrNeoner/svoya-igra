@@ -84,6 +84,7 @@ function normalizeQuestion(
     type: normalizeQuestionType(raw.type),
     prompt,
     answer,
+    solution: typeof raw.solution === 'string' && raw.solution.trim() ? raw.solution.trim() : undefined,
     options: options && options.length >= 2 ? options : undefined,
     correctOptionIndex,
     media,

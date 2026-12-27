@@ -7,6 +7,7 @@ import { CustomSlider } from './CustomSlider';
 import { FinalWheel } from './FinalWheel';
 import { MediaView } from './MediaView';
 import { FormattedPrompt } from './FormattedPrompt';
+import { GeometryDiagram, hasGeometryDiagram } from './GeometryDiagram';
 import { M3_SHAPE_SEQUENCE, M3Shape, M3WavyTimer } from './M3Shapes';
 import {
   IconArrowLeft,
@@ -286,10 +287,21 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
             />
           )}
 
-          {activeTheme.prompt && (
-            <div className="question-prompt-card is-final">
-              <FormattedPrompt text={activeTheme.prompt} className="question-prompt is-in-card" />
+          {!activeTheme.media && hasGeometryDiagram(activeTheme.id) ? (
+            <div className="question-split is-geo is-final-geo">
+              <GeometryDiagram id={activeTheme.id} />
+              {activeTheme.prompt && (
+                <div className="question-prompt-card is-final">
+                  <FormattedPrompt text={activeTheme.prompt} className="question-prompt is-in-card" />
+                </div>
+              )}
             </div>
+          ) : (
+            activeTheme.prompt && (
+              <div className="question-prompt-card is-final">
+                <FormattedPrompt text={activeTheme.prompt} className="question-prompt is-in-card" />
+              </div>
+            )
           )}
 
           {hasOptions && (
@@ -324,11 +336,17 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
             </button>
           ) : (
             <>
-              {!hasOptions && (
-                <div className="answer-card">
-                  <div>
+              {(!hasOptions || activeTheme.solution) && (
+                <div className="answer-card" style={{ width: '100%', maxWidth: 920 }}>
+                  <div style={{ minWidth: 0, flex: 1 }}>
                     <div className="answer-label">Ответ</div>
                     <div className="answer-value">{activeTheme.answer}</div>
+                    {activeTheme.solution && (
+                      <div className="answer-solution">
+                        <span className="answer-solution-tag">Решение</span>
+                        <span className="answer-solution-text tabular">{activeTheme.solution}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

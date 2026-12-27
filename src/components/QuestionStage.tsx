@@ -4,6 +4,7 @@ import { getAuctionBounds } from '../engine/gameReducer';
 import { CustomSlider } from './CustomSlider';
 import { AudioPlayer } from './MediaView';
 import { FormattedPrompt } from './FormattedPrompt';
+import { GeometryDiagram, hasGeometryDiagram } from './GeometryDiagram';
 import { M3Shape, M3WavyTimer } from './M3Shapes';
 import { fireCorrectConfetti } from '../engine/confetti';
 import { playTimeoutSound } from '../engine/sound';
@@ -360,7 +361,8 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
     effectiveTimerSeconds > 0 &&
     remaining === 0 &&
     !(isBlitz ? blitzDone : Boolean(activeQuestion.resolvedByTeamId));
-  const hasPromptAndMedia = Boolean(question.prompt && question.media);
+  const showGeoDiagram = !question.media && hasGeometryDiagram(question.id);
+  const hasPromptAndMedia = Boolean(question.prompt && (question.media || showGeoDiagram));
 
   const handleBlitzJudge = (isCorrect: boolean) => {
     if (isCorrect) fireCorrectConfetti();
@@ -887,7 +889,7 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
               )}
 
               <div
-                className={hasPromptAndMedia ? 'question-split' : undefined}
+                className={hasPromptAndMedia ? (showGeoDiagram ? 'question-split is-geo' : 'question-split') : undefined}
                 style={{
                   width: '100%',
                   display: hasPromptAndMedia ? undefined : 'flex',
@@ -897,6 +899,7 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
                 }}
               >
                 {question.media && renderMedia(question.media, false)}
+                {showGeoDiagram && <GeometryDiagram id={question.id} />}
                 {question.prompt && (
                   <div className="question-prompt-card">
                     <div className="question-prompt-eyebrow">
@@ -961,6 +964,12 @@ export const QuestionStage: React.FC<QuestionStageProps> = ({
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div className="answer-label">Ответ</div>
                     <div className="answer-value">{question.answer}</div>
+                    {question.solution && (
+                      <div className="answer-solution">
+                        <span className="answer-solution-tag">Решение</span>
+                        <span className="answer-solution-text tabular">{question.solution}</span>
+                      </div>
+                    )}
                   </div>
                   {question.answerMedia &&
                     question.answerMedia.type === 'image' &&

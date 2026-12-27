@@ -257,6 +257,12 @@ export const AnswersMode: React.FC<AnswersModeProps> = ({
                           <div className="answers-box">
                             <div className="answer-label">Правильный ответ</div>
                             <div className="answers-box-value">{q.answer}</div>
+                            {q.solution && (
+                              <div className="answer-solution">
+                                <span className="answer-solution-tag">Решение</span>
+                                <span className="answer-solution-text tabular">{q.solution}</span>
+                              </div>
+                            )}
                             {q.answerMedia?.type === 'image' && (
                               <img
                                 src={q.answerMedia.src}
@@ -336,6 +342,12 @@ export const AnswersMode: React.FC<AnswersModeProps> = ({
                           <div className="answers-box">
                             <div className="answer-label">Правильный ответ</div>
                             <div className="answers-box-value">{theme.answer}</div>
+                            {theme.solution && (
+                              <div className="answer-solution">
+                                <span className="answer-solution-tag">Решение</span>
+                                <span className="answer-solution-text tabular">{theme.solution}</span>
+                              </div>
+                            )}
                           </div>
                         </div>
                       )}

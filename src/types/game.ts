@@ -22,6 +22,7 @@ export interface Question {
   type: QuestionType;
   prompt: string;
   answer: string;
+  solution?: string;
   options?: string[];
   correctOptionIndex?: number;
   media?: MediaAsset | null;
@@ -48,6 +49,7 @@ export interface FinalTheme {
   title: string;
   prompt: string;
   answer: string;
+  solution?: string;
   options?: string[];
   correctOptionIndex?: number;
   media?: MediaAsset | null;

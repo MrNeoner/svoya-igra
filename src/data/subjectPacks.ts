@@ -607,6 +607,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Найдите координаты вектора AB.\nДано: A(2; 5), B(6; 2)',
               answer: '(4; −3)',
+              solution: 'Из координат конца вычитаем начало: AB = (6 − 2; 2 − 5) = (4; −3)',
             },
             {
               id: 'geo-v-300',
@@ -614,6 +615,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Найдите координаты суммы векторов a + b.\nДано: a(3; −2), b(−1; 6)',
               answer: '(2; 4)',
+              solution: 'Складываем соответствующие координаты: (3 + (−1); −2 + 6) = (2; 4)',
             },
             {
               id: 'geo-v-400',
@@ -621,6 +623,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Найдите длину вектора 2a.\nДано: a(−3; 4)',
               answer: '10',
+              solution: '|a| = √((−3)² + 4²) = √25 = 5 → |2a| = 2 · 5 = 10',
             },
             {
               id: 'geo-v-500',
@@ -628,6 +631,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: В треугольнике ABC точки M и N — середины сторон AB и AC.\nДано: B(−1; 7), C(5; −1)\nНайдите координаты и длину вектора MN.',
               answer: '(3; −4), длина равна 5',
+              solution: 'BC = (5 − (−1); −1 − 7) = (6; −8); средняя линия MN = ½·BC = (3; −4), |MN| = √(3² + (−4)²) = 5',
             },
           ],
         },
@@ -641,6 +645,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Найдите координаты середины отрезка AB.\nДано: A(0; 4), B(8; 2)',
               answer: '(4; 3)',
+              solution: 'x = (0 + 8) / 2 = 4; y = (4 + 2) / 2 = 3 → M(4; 3)',
             },
             {
               id: 'geo-c-200',
@@ -648,6 +653,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Найдите расстояние между точками A и B.\nДано: A(1; 1), B(4; 5)',
               answer: '5',
+              solution: 'AB = √((4 − 1)² + (5 − 1)²) = √(3² + 4²) = √25 = 5',
             },
             {
               id: 'geo-c-300',
@@ -655,6 +661,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Назовите координаты центра и радиус окружности.\nДано: (x − 2)² + (y + 5)² = 49',
               answer: 'Центр (2; −5), радиус 7',
+              solution: '(x − x₀)² + (y − y₀)² = R² → x₀ = 2, y₀ = −5, R = √49 = 7',
             },
             {
               id: 'geo-c-400',
@@ -662,6 +669,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: У отрезка MN один конец M и середина C.\nДано: M(−2; 3), C(1; −1)\nНайдите второй конец N и длину MN.',
               answer: 'N(4; −5), длина MN = 10',
+              solution: 'xₙ = 2·1 − (−2) = 4, yₙ = 2·(−1) − 3 = −5; MN = √(6² + (−8)²) = 10',
             },
             {
               id: 'geo-c-500',
@@ -669,6 +677,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Найдите радиус окружности по её уравнению.\nДано: x² + y² − 6x + 8y = 0',
               answer: '5',
+              solution: 'Выделяем полные квадраты: (x − 3)² + (y + 4)² = 9 + 16 = 25 → R = √25 = 5',
             },
           ],
         },
@@ -689,6 +698,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Вычислите значение выражения.\nДано: sin 150° + cos 60°',
               answer: '1',
+              solution: 'sin 150° = sin(180° − 30°) = sin 30° = 0,5; cos 60° = 0,5 → 0,5 + 0,5 = 1',
             },
             {
               id: 'geo-t-300',
@@ -696,6 +706,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Вычислите значение выражения.\nДано: 2 · cos 120° + tg 45°',
               answer: '0',
+              solution: 'cos 120° = −cos 60° = −0,5; tg 45° = 1 → 2 · (−0,5) + 1 = −1 + 1 = 0',
             },
             {
               id: 'geo-t-400',
@@ -703,6 +714,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Найдите cos α для тупого угла.\nДано: sin α = 0,8, α — тупой',
               answer: '−0,6',
+              solution: 'cos²α = 1 − 0,8² = 0,36; т. к. угол α тупой, cos α < 0 → cos α = −0,6',
             },
             {
               id: 'geo-t-500',
@@ -710,6 +722,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Найдите диаметр описанной окружности треугольника ABC.\nДано: AB = 6√2, ∠C = 45°',
               answer: '12',
+              solution: 'По теореме синусов: 2R = AB / sin C = 6√2 / (√2 / 2) = 12',
             },
           ],
         },
@@ -730,6 +743,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Найдите площадь треугольника.\nДано: стороны 6 и 10, угол между ними 30°',
               answer: '15',
+              solution: 'S = ½ · 6 · 10 · sin 30° = 30 · 0,5 = 15',
             },
             {
               id: 'geo-th-300',
@@ -737,6 +751,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Найдите третью сторону треугольника.\nДано: стороны 5 и 8, угол между ними 60°',
               answer: '7',
+              solution: 'По теореме косинусов: x² = 5² + 8² − 2·5·8·cos 60° = 25 + 64 − 40 = 49 → x = 7',
             },
             {
               id: 'geo-th-400',
@@ -744,6 +759,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Найдите острый угол параллелограмма.\nДано: S = 24√3, стороны 6 и 8',
               answer: '60°',
+              solution: 'S = a · b · sin α → 24√3 = 48 · sin α → sin α = √3 / 2 → α = 60°',
             },
             {
               id: 'geo-th-500',
@@ -751,6 +767,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Найдите косинус наибольшего угла треугольника.\nДано: стороны 4, 5 и 7',
               answer: '−0,2',
+              solution: 'cos γ = (4² + 5² − 7²) / (2·4·5) = (16 + 25 − 49) / 40 = −8 / 40 = −0,2',
             },
           ],
         },
@@ -764,6 +781,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Катеты прямоугольного треугольника равны 9 и 12. Найдите гипотенузу.',
               answer: '15',
+              solution: 'По теореме Пифагора: c = √(9² + 12²) = √(81 + 144) = √225 = 15',
             },
             {
               id: 'geo-pr-200',
@@ -771,6 +789,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Вписанный угол опирается на дугу 110°. Чему равен этот угол?',
               answer: '55°',
+              solution: 'Вписанный угол равен половине дуги: α = 110° / 2 = 55°',
             },
             {
               id: 'geo-pr-300',
@@ -778,6 +797,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Найдите среднюю линию трапеции.\nДано: основания 8 и 14',
               answer: '11',
+              solution: 'm = (a + b) / 2 = (8 + 14) / 2 = 11',
             },
             {
               id: 'geo-pr-400',
@@ -785,6 +805,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Найдите площадь большего подобного треугольника.\nДано: коэффициент подобия 2 : 3, S меньшего = 16',
               answer: '36',
+              solution: 'Отношение площадей равно k² = (3/2)² = 9/4 → S₂ = 16 · 9 / 4 = 36',
             },
             {
               id: 'geo-pr-500',
@@ -792,6 +813,7 @@ export const GEOMETRY_9_PACK: GamePack = {
               type: 'normal',
               prompt: 'Задача: Найдите высоту, проведённую к гипотенузе.\nДано: катет 6, гипотенуза 10',
               answer: '4,8',
+              solution: 'Второй катет b = √(10² − 6²) = 8; h = (a · b) / c = (6 · 8) / 10 = 4,8',
             },
           ],
         },
@@ -808,6 +830,7 @@ export const GEOMETRY_9_PACK: GamePack = {
         options: ['0,8', '−0,8', '−0,4', '0,6'],
         correctOptionIndex: 1,
         answer: '−0,8',
+        solution: 'cos²α = 1 − 0,6² = 0,64; для тупого угла cos α < 0 → cos α = −0,8',
       },
       {
         id: 'geo-f2',
@@ -816,6 +839,7 @@ export const GEOMETRY_9_PACK: GamePack = {
         options: ['5', '10', '15', '20'],
         correctOptionIndex: 1,
         answer: '10',
+        solution: '2R = AB / sin 30° = 10 / 0,5 = 20 → R = 10',
       },
       {
         id: 'geo-f3',
@@ -824,6 +848,7 @@ export const GEOMETRY_9_PACK: GamePack = {
         options: ['Острый', 'Прямой', 'Тупой', 'Развёрнутый'],
         correctOptionIndex: 2,
         answer: 'Тупой',
+        solution: 'c² = a² + b² − 2ab·cos C > a² + b² → cos C < 0 → угол C тупой',
       },
       {
         id: 'geo-f4',
@@ -837,6 +862,7 @@ export const GEOMETRY_9_PACK: GamePack = {
         ],
         correctOptionIndex: 1,
         answer: 'Центр (−3; 5), R = 6',
+        solution: '(x − (−3))² + (y − 5)² = 6² → центр (−3; 5), R = √36 = 6',
       },
       {
         id: 'geo-f5',
@@ -845,6 +871,7 @@ export const GEOMETRY_9_PACK: GamePack = {
         options: ['y = 6', 'y = −6', 'y = 8', 'y = −3'],
         correctOptionIndex: 1,
         answer: 'y = −6',
+        solution: 'Координаты пропорциональны: 12 / (−4) = −3 → y = 2 · (−3) = −6',
       },
     ],
   },

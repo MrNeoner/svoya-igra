@@ -1447,6 +1447,86 @@
   flex-wrap: wrap;
 }
 
+/* ---------- Full-Size M3E Geometry Diagrams & Step-by-Step Solutions ---------- */
+.question-split.is-geo {
+  display: grid !important;
+  grid-template-columns: minmax(340px, 1.05fr) minmax(340px, 1fr) !important;
+  align-items: stretch !important;
+  gap: 24px !important;
+  width: 100%;
+  max-width: 1180px !important;
+}
+
+.question-split.is-geo.is-final-geo {
+  max-width: 960px !important;
+}
+
+.question-split.is-geo .question-prompt-card {
+  justify-content: center;
+  max-width: none !important;
+  box-shadow: none !important;
+}
+
+.geo-diagram-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  border-radius: 32px;
+  background: var(--bg-raised);
+  overflow: hidden;
+}
+
+.geo-diagram-svg {
+  width: 100%;
+  height: auto;
+  max-height: min(48vh, 400px);
+  display: block;
+}
+
+.question-body.has-answer .geo-diagram-svg {
+  max-height: min(34vh, 300px);
+}
+
+.is-final-geo .geo-diagram-svg {
+  max-height: min(32vh, 260px);
+}
+
+.answer-solution {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg-surface) 78%, transparent);
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.answer-solution-tag {
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--positive);
+  color: var(--positive-on);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.answer-solution-text {
+  font-size: clamp(15px, 1.35vw, 18px);
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+  .question-split.is-geo {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 /* ---------- Answers Mode (?answers) — Full Material 3 Expressive ---------- */
 .answers-page {
   background: var(--bg-page) !important;
