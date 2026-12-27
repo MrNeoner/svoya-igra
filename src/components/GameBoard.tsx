@@ -58,9 +58,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             }}
           >
             <div className="category-cell" title={category.title}>
-              <span className="category-index mono">
-                {String(cIdx + 1).padStart(2, '0')}
-              </span>
               <span className="category-title-text">{category.title}</span>
             </div>
 
