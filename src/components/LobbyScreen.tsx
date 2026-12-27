@@ -33,7 +33,7 @@ const GAME_RULES = [
   },
   {
     num: '2',
-    title: 'Таймер',
+    title: 'Очки и таймер',
     text: 'На все вопросы — 30 секунд. В геометрии на расчётные задачи даётся 1 минута.',
   },
   {
@@ -68,14 +68,14 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
     <div className="lobby-page">
       <div className="lobby-container">
         <header className="lobby-header">
-          <div className="lobby-masthead">
+          <div>
             <h1 className="lobby-title">
               {selectedPackId === availablePacks[0]?.id ? 'Тест' : pack.title}
             </h1>
             <div className="lobby-meta-line tabular">
-              <span className="lobby-meta-chip">{stats.categories} тем</span>
-              <span className="lobby-meta-chip">{stats.questions} вопросов</span>
-              {stats.hasFinal && <span className="lobby-meta-chip is-accent">Финал</span>}
+              <span className="lobby-meta-pill">Тем: {stats.categories}</span>
+              <span className="lobby-meta-pill">Вопросов: {stats.questions}</span>
+              {stats.hasFinal && <span className="lobby-meta-pill is-gold">Финал</span>}
             </div>
           </div>
         </header>
@@ -89,10 +89,12 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
 
         <section className="lobby-section" aria-label="Выбор предмета">
           <div className="lobby-section-head">
-            <h2 className="section-title">Выбор предмета</h2>
-            <p className="section-hint">
-              Прогресс сохраняется отдельно для каждого предмета
-            </p>
+            <div>
+              <h2 className="section-title">Выбор предмета</h2>
+              <p className="section-hint">
+                Выберите игру — прогресс сохраняется отдельно для каждого предмета
+              </p>
+            </div>
           </div>
 
           <div className="subject-grid">
@@ -115,11 +117,16 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
 
         <section className="lobby-section">
           <div className="lobby-section-head">
-            <h2 className="section-title">Команды ({teams.length})</h2>
+            <div>
+              <h2 className="section-title">Команды ({teams.length})</h2>
+              <p className="section-hint">
+                Команды ходят по порядку. После неверного ответа вопрос переходит на перехват
+              </p>
+            </div>
 
             {teams.length < 6 && (
               <button type="button" className="btn btn-secondary" onClick={onAddTeam}>
-                <IconPlus size={16} />
+                <IconPlus size={18} />
                 <span>Добавить команду</span>
               </button>
             )}
@@ -129,17 +136,17 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             {teams.map((team, idx) => (
               <div key={team.id} className="lobby-team-card">
                 <div className="lobby-team-head">
-                  <span className="tabular">Команда {idx + 1}</span>
+                  <span className="tabular">Ход {idx + 1}</span>
                   {teams.length > 2 && (
                     <button
                       type="button"
                       className="icon-btn"
-                      style={{ width: 30, height: 30 }}
+                      style={{ width: 32, height: 32 }}
                       onClick={() => onRemoveTeam(team.id)}
                       aria-label={`Удалить ${team.name}`}
                       title="Удалить команду"
                     >
-                      <IconTrash size={14} />
+                      <IconTrash size={16} />
                     </button>
                   )}
                 </div>
@@ -183,12 +190,12 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
         </section>
 
         <footer className="lobby-footer">
-          <div className="lobby-timer-spec">
-            <IconTimer size={17} />
-            <span>30 с на вопрос · 60 с на задачи по геометрии</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--text-secondary)', fontSize: 13 }}>
+            <IconTimer size={18} />
+            <span>Таймер: 30 с на вопрос · 60 с на задачи по геометрии</span>
           </div>
 
-          <div className="lobby-footer-actions">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             {hasInProgressGame && (
               <button type="button" className="btn btn-secondary" onClick={onContinueGame}>
                 <span>Продолжить</span>

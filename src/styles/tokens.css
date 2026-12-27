@@ -1,63 +1,58 @@
 /* ============================================================================
-   Modern Gaming Dark Theme (Spotify / Steam-inspired Charcoal + Emerald)
-   Velvety dark elevation, comfortable rounded tiles, single vibrant accent.
+   Dark Minimalist Studio Palette (Graphite Ramp + Single Warm Amber Accent)
+   Strictly aligned to 4px spacing grid and nested corner radii
    ============================================================================ */
 
 :root {
-  /* Charcoal Surface Ramp (no pure harsh void, zero glassmorphism mud) */
-  --bg-deepest: #0b0c0f;
-  --bg-page: #0f1115;
-  --bg-surface: #171a20;
-  --bg-raised: #20242c;
-  --bg-hover: #282d37;
+  /* Surfaces (Graphite neutral ramp) */
+  --bg-deepest: #0f0f10;
+  --bg-page: #141415;
+  --bg-surface: #19191b;
+  --bg-raised: #222225;
+  --bg-hover: #2a2a2e;
 
-  /* Subtle Separation Seams */
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-strong: rgba(255, 255, 255, 0.12);
-  --highlight-top: none;
+  /* Hairlines */
+  --border-subtle: rgba(237, 237, 237, 0.08);
+  --border-strong: rgba(237, 237, 237, 0.16);
+  --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
-  /* Crisp Readable Text */
-  --text-primary: #f5f7fa;
-  --text-secondary: #a4abb8;
-  --text-muted: #6c7382;
+  /* Text (3 roles only) */
+  --text-primary: #ededed;
+  --text-secondary: #a1a1a6;
+  --text-muted: #74747a;
 
-  /* Primary Vibrant Gaming Accent (Spotify Emerald) */
-  --accent: #1ed760;
-  --accent-hover: #3ae374;
-  --accent-on: #07140b;
-  --accent-soft: rgba(30, 215, 96, 0.13);
-  --accent-border: rgba(30, 215, 96, 0.4);
+  /* Single Accent (Warm Studio Amber) */
+  --accent: #e5a93b;
+  --accent-on: #141415;
+  --accent-soft: rgba(229, 169, 59, 0.12);
+  --accent-border: rgba(229, 169, 59, 0.36);
 
-  /* Semantic States */
-  --positive: #1ed760;
-  --positive-on: #07140b;
-  --positive-soft: rgba(30, 215, 96, 0.13);
-  --positive-border: rgba(30, 215, 96, 0.42);
+  /* Semantic (Muted, purposeful) */
+  --positive: #4cc38a;
+  --positive-on: #0b2217;
+  --positive-soft: rgba(76, 195, 138, 0.12);
+  --positive-border: rgba(76, 195, 138, 0.32);
 
-  --negative: #ff5a5f;
-  --negative-on: #190708;
-  --negative-soft: rgba(255, 90, 95, 0.13);
-  --negative-border: rgba(255, 90, 95, 0.42);
+  --negative: #e5484d;
+  --negative-on: #ffffff;
+  --negative-soft: rgba(229, 72, 77, 0.12);
+  --negative-border: rgba(229, 72, 77, 0.32);
 
-  /* Clean Subtle Ambient Top Wash */
+  /* Dark Studio Backdrop (Graphite black + subtle warm amber aura) */
   --stage-bg:
-    radial-gradient(ellipse 75% 45% at 50% -10%, rgba(30, 215, 96, 0.09) 0%, transparent 65%),
-    #0f1115;
-  --stage-bg-size: auto, auto;
+    radial-gradient(ellipse 62% 48% at 86% 10%, rgba(229, 169, 59, 0.07) 0%, transparent 60%),
+    radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(180deg, #141415 0%, #0f0f10 100%);
+  --stage-bg-size: auto, 28px 28px, auto;
 
-  /* Comfortable Modern Gaming Radii */
-  --r-xs: 8px;
-  --r-sm: 12px;
-  --r-md: 16px;
-  --r-lg: 22px;
+  /* Nested Radii */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
 
-  /* Font */
-  --font-display: 'Manrope', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Manrope', system-ui, -apple-system, sans-serif;
-
-  /* Smooth Playful Spring-Out Motion */
+  /* Single Easing Curve */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --t-fast: 140ms;
-  --t-med: 240ms;
+  --t-med: 220ms;
 }

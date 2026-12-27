@@ -96,12 +96,12 @@ export const FinalWheel: React.FC<FinalWheelProps> = ({ themes, onConfirmTheme }
             <svg width="34" height="36" viewBox="0 0 34 36" fill="none">
               <path
                 d="M17 34L4 10C2.6 7.4 4.5 4 7.5 4H26.5C29.5 4 31.4 7.4 30 10L17 34Z"
-                fill="#1ed760"
-                stroke="#0f1115"
+                fill="#e5a93b"
+                stroke="#141415"
                 strokeWidth="2.5"
                 strokeLinejoin="round"
               />
-              <circle cx="17" cy="11" r="3" fill="#0f1115" />
+              <circle cx="17" cy="11" r="3" fill="#141415" />
             </svg>
           </div>
 
@@ -118,7 +118,7 @@ export const FinalWheel: React.FC<FinalWheelProps> = ({ themes, onConfirmTheme }
             }}
           >
             {/* Outer dark bezel */}
-            <circle cx="160" cy="160" r="156" fill="#0f1115" stroke="rgba(255,255,255,0.12)" strokeWidth="2" />
+            <circle cx="160" cy="160" r="156" fill="#141415" stroke="rgba(237,237,237,0.16)" strokeWidth="2" />
 
             {/* 6 alternating slices */}
             {Array.from({ length: SLICE_COUNT }).map((_, i) => {
@@ -133,16 +133,16 @@ export const FinalWheel: React.FC<FinalWheelProps> = ({ themes, onConfirmTheme }
                 <g key={i}>
                   <path
                     d={describeSlice(160, 160, 146, startAngle, endAngle)}
-                    fill={isA ? '#1f232b' : '#143223'}
-                    stroke="rgba(255,255,255,0.08)"
+                    fill={isA ? '#222226' : '#2e2518'}
+                    stroke="rgba(237,237,237,0.12)"
                     strokeWidth="1.5"
                   />
                   <text
                     x={textPos.x}
                     y={textPos.y}
-                    fill={isA ? '#f5f7fa' : '#1ed760'}
-                    fontSize="11"
-                    fontWeight="700"
+                    fill={isA ? '#ededed' : '#e5a93b'}
+                    fontSize="10.5"
+                    fontWeight="500"
                     textAnchor="middle"
                     dominantBaseline="middle"
                     transform={`rotate(${midAngle} ${textPos.x} ${textPos.y})`}
@@ -156,12 +156,12 @@ export const FinalWheel: React.FC<FinalWheelProps> = ({ themes, onConfirmTheme }
             {/* Rim pegs */}
             {Array.from({ length: SLICE_COUNT }).map((_, i) => {
               const pt = polarToCartesian(160, 160, 148, i * SLICE_DEG);
-              return <circle key={i} cx={pt.x} cy={pt.y} r="3.2" fill="#1ed760" />;
+              return <circle key={i} cx={pt.x} cy={pt.y} r="3.2" fill="#e5a93b" />;
             })}
 
             {/* Center studio hub */}
-            <circle cx="160" cy="160" r="28" fill="#0f1115" stroke="rgba(255,255,255,0.18)" strokeWidth="2" />
-            <circle cx="160" cy="160" r="10" fill="#1ed760" />
+            <circle cx="160" cy="160" r="28" fill="#141415" stroke="rgba(237,237,237,0.22)" strokeWidth="2" />
+            <circle cx="160" cy="160" r="10" fill="#e5a93b" />
           </svg>
         </div>
 

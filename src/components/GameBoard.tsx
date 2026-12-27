@@ -58,7 +58,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             }}
           >
             <div className="category-cell" title={category.title}>
-              <span className="category-title-text">{category.title}</span>
+              <span>{category.title}</span>
             </div>
 
             {category.questions.map((question, qIdx) => {
