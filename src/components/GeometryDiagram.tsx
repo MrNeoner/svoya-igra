@@ -483,13 +483,24 @@ function renderDiagramBody(id: string): React.ReactNode {
     }
 
     case 'geo-pr-400': {
+      // Triangle ABC with DE || AC, BD:DA = 2:1, S(BDE) = 24, S(ADEC) = ?
       return (
         <g>
-          <polygon points="48,236 168,236 108,128" fill={FILL_A} stroke={ACCENT} strokeWidth="3" strokeLinejoin="round" />
-          <polygon points="214,236 394,236 304,74" fill={FILL_B} stroke={TERTIARY} strokeWidth="3" strokeLinejoin="round" />
-          <Label x={108} y={200} color={ACCENT} size={17}>S₁ = 16</Label>
-          <Label x={304} y={182} color={TERTIARY} size={19}>S₂ = ?</Label>
-          <Label x={190} y={118} color={MUTED} size={16}>k = 2 : 3</Label>
+          <polygon points="220,40 124,186 316,186" fill={FILL_A} />
+          <polygon points="124,186 316,186 364,258 76,258" fill={FILL_B} />
+          <polygon points="220,40 76,258 364,258" fill="none" stroke={TEXT} strokeWidth="3" strokeLinejoin="round" />
+          <line x1="124" y1="186" x2="316" y2="186" stroke={ACCENT} strokeWidth="3.6" />
+          <Point x={124} y={186} />
+          <Point x={316} y={186} />
+          <Label x={220} y={22}>B</Label>
+          <Label x={58} y={266}>A</Label>
+          <Label x={382} y={266}>C</Label>
+          <Label x={102} y={184} color={ACCENT}>D</Label>
+          <Label x={338} y={184} color={ACCENT}>E</Label>
+          <Label x={144} y={108} color={ACCENT} size={15}>2x</Label>
+          <Label x={82} y={220} color={TERTIARY} size={15}>1x</Label>
+          <Label x={220} y={142} color={ACCENT} size={18}>S = 24</Label>
+          <Label x={220} y={226} color={TERTIARY} size={19}>S = ?</Label>
         </g>
       );
     }

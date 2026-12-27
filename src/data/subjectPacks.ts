@@ -803,9 +803,9 @@ export const GEOMETRY_9_PACK: GamePack = {
               id: 'geo-pr-400',
               value: 400,
               type: 'normal',
-              prompt: 'Задача: Найдите площадь большего подобного треугольника.\nДано: коэффициент подобия 2 : 3, S меньшего = 16',
-              answer: '36',
-              solution: '$\\frac{S_2}{S_1} = \\left(\\frac{3}{2}\\right)^2 = \\frac{9}{4} \\Rightarrow S_2 = 16 \\cdot \\frac{9}{4} = 36$',
+              prompt: 'Задача: В треугольнике ABC прямая DE ∥ AC делит сторону AB в отношении BD : DA = 2 : 1.\nДано: площадь треугольника BDE равна 24\nНайдите площадь четырёхугольника ADEC.',
+              answer: '30',
+              solution: '$\\triangle BDE \\sim \\triangle BAC$ с $k = \\frac{BD}{BA} = \\frac{2}{3} \\Rightarrow S_{BAC} = 24 \\cdot \\frac{9}{4} = 54 \\Rightarrow S_{ADEC} = 54 - 24 = 30$',
             },
             {
               id: 'geo-pr-500',
