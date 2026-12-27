@@ -1,32 +1,22 @@
-const TASK_MARKERS = [
+const GEOMETRY_PACK_ID = 'geometry-9-q2';
+
+const GEOMETRY_TASK_MARKERS = [
   'задача:',
-  'ситуация:',
   'найдите',
   'вычислите',
-  'посчитайте',
-  'перестройте',
-  'выпишите',
-  'расставьте',
-  'сколько запятых',
-  'сколько ударов',
-  'сколько минут',
-  'сколько часов',
-  'сколько градусов',
   'x²',
   'y²',
   '√',
-  'sin ',
-  'cos ',
-  'tg ',
 ];
 
 /**
  * Fixed game timer policy:
- * - 60 seconds for tasks, calculations, and practical exercises (especially in Geometry).
- * - 30 seconds for standard theory/trivia questions.
+ * - 60 seconds ONLY for Geometry calculation tasks.
+ * - 30 seconds for all other questions in every subject (including Geometry theory).
  */
-export function getQuestionTimerSeconds(_packId: string, prompt: string): number {
+export function getQuestionTimerSeconds(packId: string, prompt: string): number {
+  if (packId !== GEOMETRY_PACK_ID) return 30;
   const lower = prompt.trim().toLowerCase();
   if (!lower) return 30;
-  return TASK_MARKERS.some((marker) => lower.includes(marker)) ? 60 : 30;
+  return GEOMETRY_TASK_MARKERS.some((marker) => lower.includes(marker)) ? 60 : 30;
 }

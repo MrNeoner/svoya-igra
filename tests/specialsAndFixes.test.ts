@@ -185,11 +185,13 @@ describe('fixed bugs', () => {
     expect(gameReducer(state, { type: 'GO_TO_PODIUM' }).teams[0].score).toBe(800);
   });
 
-  it('uses 60s timer for tasks and 30s for regular questions', () => {
+  it('uses 60s timer only for Geometry tasks and 30s for everything else', () => {
     expect(getQuestionTimerSeconds('geometry-9-q2', 'Задача: Найдите длину вектора a(3; −4).')).toBe(60);
-    expect(getQuestionTimerSeconds('geometry-9-q2', 'Чему равен sin 90°?')).toBe(60);
+    expect(getQuestionTimerSeconds('geometry-9-q2', 'Чему равен sin 90°?')).toBe(30);
     expect(getQuestionTimerSeconds('geometry-9-q2', 'Как называются коллинеарные векторы?')).toBe(30);
-    expect(getQuestionTimerSeconds('russian-9-q2', 'Сколько запятых нужно в предложении?')).toBe(60);
+    expect(getQuestionTimerSeconds('russian-9-q2', 'Сколько запятых нужно в предложении?')).toBe(30);
+    expect(getQuestionTimerSeconds('biology-9-q2', 'Задача: Кость прокалили на огне.')).toBe(30);
     expect(getQuestionTimerSeconds('literature-9-q2', 'Против какого народа выступил Игорь?')).toBe(30);
+    expect(getQuestionTimerSeconds('svoya-igra-v3', 'Задача: Найдите x.')).toBe(30);
   });
 });

@@ -11,6 +11,9 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/ibm-plex-sans": "^6.0.1",
+    "@fontsource/oswald": "^6.0.1",
     "@fontsource/unbounded": "^5.2.5",
     "canvas-confetti": "^1.9.4",
     "lucide-react": "^1.96.0",

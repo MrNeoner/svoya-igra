@@ -1,58 +1,66 @@
 /* ============================================================================
-   Dark Minimalist Studio Palette (Graphite Ramp + Single Warm Amber Accent)
-   Strictly aligned to 4px spacing grid and nested corner radii
+   Swiss Broadcast / Teenage Engineering Obsidian Design System
+   Zero glassmorphism, zero gradient soup, exposed 1px hairline matrix.
+   Palette: Pure obsidian black + warm archival bone + single signal amber LED.
    ============================================================================ */
 
 :root {
-  /* Surfaces (Graphite neutral ramp) */
-  --bg-deepest: #0f0f10;
-  --bg-page: #141415;
-  --bg-surface: #19191b;
-  --bg-raised: #222225;
-  --bg-hover: #2a2a2e;
+  /* Obsidian Matte Surfaces */
+  --bg-deepest: #050505;
+  --bg-page: #080808;
+  --bg-surface: #0f0f0f;
+  --bg-raised: #161616;
+  --bg-hover: #1f1f1f;
 
-  /* Hairlines */
-  --border-subtle: rgba(237, 237, 237, 0.08);
-  --border-strong: rgba(237, 237, 237, 0.16);
-  --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  /* Exposed Structural Hairlines */
+  --line-subtle: rgba(243, 241, 236, 0.12);
+  --line-strong: rgba(243, 241, 236, 0.28);
+  --border-subtle: var(--line-subtle);
+  --border-strong: var(--line-strong);
+  --highlight-top: none;
 
-  /* Text (3 roles only) */
-  --text-primary: #ededed;
-  --text-secondary: #a1a1a6;
-  --text-muted: #74747a;
+  /* Archival Bone Ink */
+  --text-primary: #f3f1ec;
+  --text-secondary: #a8a59e;
+  --text-muted: #6e6c66;
 
-  /* Single Accent (Warm Studio Amber) */
-  --accent: #e5a93b;
-  --accent-on: #141415;
-  --accent-soft: rgba(229, 169, 59, 0.12);
-  --accent-border: rgba(229, 169, 59, 0.36);
+  /* Single Industrial Signal Accent (Hardware Amber / Broadcast Tally) */
+  --accent: #ffb000;
+  --accent-on: #060606;
+  --accent-soft: rgba(255, 176, 0, 0.12);
+  --accent-border: rgba(255, 176, 0, 0.52);
 
-  /* Semantic (Muted, purposeful) */
-  --positive: #4cc38a;
-  --positive-on: #0b2217;
-  --positive-soft: rgba(76, 195, 138, 0.12);
-  --positive-border: rgba(76, 195, 138, 0.32);
+  /* Semantic Hardware LEDs */
+  --positive: #39d98a;
+  --positive-on: #04190e;
+  --positive-soft: rgba(57, 217, 138, 0.12);
+  --positive-border: rgba(57, 217, 138, 0.45);
 
-  --negative: #e5484d;
-  --negative-on: #ffffff;
-  --negative-soft: rgba(229, 72, 77, 0.12);
-  --negative-border: rgba(229, 72, 77, 0.32);
+  --negative: #ff453a;
+  --negative-on: #080808;
+  --negative-soft: rgba(255, 69, 58, 0.12);
+  --negative-border: rgba(255, 69, 58, 0.48);
 
-  /* Dark Studio Backdrop (Graphite black + subtle warm amber aura) */
+  /* Pure Obsidian Architectural Backdrop (subtle precision hairline grid) */
   --stage-bg:
-    radial-gradient(ellipse 62% 48% at 86% 10%, rgba(229, 169, 59, 0.07) 0%, transparent 60%),
-    radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(180deg, #141415 0%, #0f0f10 100%);
-  --stage-bg-size: auto, 28px 28px, auto;
+    linear-gradient(to right, rgba(243, 241, 236, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(243, 241, 236, 0.024) 1px, transparent 1px),
+    #080808;
+  --stage-bg-size: 64px 64px, 64px 64px, auto;
 
-  /* Nested Radii */
-  --r-xs: 6px;
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 20px;
+  /* Sharp Industrial Radii (Anti-Slop) */
+  --r-xs: 0px;
+  --r-sm: 2px;
+  --r-md: 2px;
+  --r-lg: 2px;
 
-  /* Single Easing Curve */
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --t-fast: 140ms;
+  /* Fonts */
+  --font-display: 'Oswald', 'Arial Narrow', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Broadcast Motion Curve */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 120ms;
   --t-med: 220ms;
 }
