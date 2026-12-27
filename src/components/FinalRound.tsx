@@ -2,11 +2,14 @@ import React, { useEffect, useState } from 'react';
 import type { FinalRoundConfig, FinalRoundState, FinalTheme, Team } from '../types/game';
 import { getFinalEligibleTeams, getFinalWagerBounds } from '../engine/gameReducer';
 import { getQuestionTimerSeconds } from '../engine/questionTimer';
+import { playTimeoutSound } from '../engine/sound';
 import { CustomSlider } from './CustomSlider';
 import { FinalWheel } from './FinalWheel';
 import { MediaView } from './MediaView';
 import { FormattedPrompt } from './FormattedPrompt';
+import { M3_SHAPE_SEQUENCE, M3Shape, M3WavyTimer } from './M3Shapes';
 import {
+  IconArrowLeft,
   IconCheck,
   IconClose,
   IconEye,
@@ -67,7 +70,12 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
 
   useEffect(() => {
     if (finalState.step !== 'question' || paused || finalState.answerRevealed || remaining <= 0) return;
-    const id = window.setInterval(() => setRemaining((p) => Math.max(0, p - 1)), 1000);
+    const id = window.setInterval(() => {
+      setRemaining((p) => {
+        if (p === 1) playTimeoutSound();
+        return Math.max(0, p - 1);
+      });
+    }, 1000);
     return () => window.clearInterval(id);
   }, [finalState.step, finalState.answerRevealed, paused, remaining]);
 
@@ -91,7 +99,7 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
           </div>
 
           <div className="final-themes">
-            {config.themes.map((theme) => {
+            {config.themes.map((theme, idx) => {
               const eliminated = finalState.eliminatedThemeIds.includes(theme.id);
               return (
                 <button
@@ -101,7 +109,13 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
                   className={`final-theme-btn ${eliminated ? 'is-eliminated' : ''}`}
                   onClick={() => onEliminateTheme(theme.id)}
                 >
-                  {theme.title}
+                  <M3Shape
+                    name={M3_SHAPE_SEQUENCE[idx % M3_SHAPE_SEQUENCE.length]}
+                    size={32}
+                    fill={eliminated ? 'var(--bg-raised)' : idx % 2 === 0 ? 'var(--primary-c)' : 'var(--tertiary-c)'}
+                    spin={eliminated ? 'none' : idx % 2 === 0 ? 'cw' : 'ccw'}
+                  />
+                  <span>{theme.title}</span>
                 </button>
               );
             })}
@@ -212,32 +226,57 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
 
       {finalState.step === 'question' && (
         <>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+          <div className="final-question-topbar">
             <button
               type="button"
-              className="btn btn-ghost"
-              style={{ height: 36, padding: '0 12px', fontSize: 12 }}
+              className="btn btn-secondary"
+              style={{ height: 42, padding: '0 18px', fontSize: 14, gap: 8 }}
               onClick={onBackToWagers}
               title="Вернуться к изменению ставок"
             >
-              <span>← К ставкам</span>
+              <IconArrowLeft size={17} />
+              <span>К ставкам</span>
             </button>
             <span className="meta-tag is-accent">{activeTheme.title}</span>
             <button
               type="button"
               className="btn btn-secondary tabular"
               style={{
-                height: 36,
-                padding: '0 12px',
+                height: 40,
+                padding: '0 16px',
                 color: remaining <= 5 ? 'var(--negative)' : undefined,
               }}
               onClick={() => setPaused((p) => !p)}
             >
-              <IconTimer size={16} />
+              <IconTimer size={18} />
               <span>{remaining === 0 ? 'Время вышло' : `${remaining} с`}</span>
               {remaining > 0 && (paused ? <IconPlay size={14} /> : <IconPause size={14} />)}
             </button>
           </div>
+
+          {finalTimerSeconds > 0 && (
+            <div className="final-timer-wrap">
+              <M3WavyTimer
+                progress={remaining / finalTimerSeconds}
+                urgent={remaining <= 5}
+                paused={paused || finalState.answerRevealed}
+              />
+            </div>
+          )}
+
+          {finalTimerSeconds > 0 && remaining === 0 && !finalState.answerRevealed && (
+            <div className="m3-timeout-banner" role="alert">
+              <IconTimer size={28} />
+              <span>Время вышло!</span>
+            </div>
+          )}
+
+          {finalTimerSeconds > 0 && remaining === 0 && !finalState.answerRevealed && (
+            <div className="m3-timeout-banner" role="alert">
+              <IconTimer size={28} />
+              <span>Время вышло!</span>
+            </div>
+          )}
 
           {activeTheme.media && (
             <MediaView
@@ -248,7 +287,9 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
           )}
 
           {activeTheme.prompt && (
-            <FormattedPrompt text={activeTheme.prompt} className="question-prompt" />
+            <div className="question-prompt-card is-final">
+              <FormattedPrompt text={activeTheme.prompt} className="question-prompt is-in-card" />
+            </div>
           )}
 
           {hasOptions && (
@@ -345,11 +386,10 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
                             ? `${team.score} → ${projected} (−${wager})`
                             : `Счёт: ${team.score} — отметьте ответ`}
                       </div>
-                      <div style={{ display: 'flex', gap: 8 }}>
+                      <div className="wager-judge-row">
                         <button
                           type="button"
-                          className={`btn ${result === 'wrong' ? 'btn-negative' : 'btn-secondary'}`}
-                          style={{ flex: 1, height: 36 }}
+                          className={`btn wager-judge-btn ${result === 'wrong' ? 'btn-negative' : 'btn-secondary'}`}
                           onClick={() => onJudgeTeam(team.id, 'wrong')}
                         >
                           <IconClose size={15} />
@@ -357,8 +397,7 @@ export const FinalRound: React.FC<FinalRoundProps> = ({
                         </button>
                         <button
                           type="button"
-                          className={`btn ${result === 'correct' ? 'btn-positive' : 'btn-secondary'}`}
-                          style={{ flex: 1, height: 36 }}
+                          className={`btn wager-judge-btn ${result === 'correct' ? 'btn-positive' : 'btn-secondary'}`}
                           onClick={() => onJudgeTeam(team.id, 'correct')}
                         >
                           <IconCheck size={15} />

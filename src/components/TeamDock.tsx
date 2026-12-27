@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { ScoreDelta, Team } from '../types/game';
 import { AnimatedNumber } from './AnimatedNumber';
 import { IconCrown, IconMinus, IconPlus } from './Icons';
+import { M3_SHAPE_SEQUENCE, M3Shape } from './M3Shapes';
 
 interface TeamDockProps {
   teams: Team[];
@@ -62,11 +63,12 @@ export const TeamDock: React.FC<TeamDockProps> = ({
       style={{ gridTemplateColumns: `repeat(${teams.length}, minmax(0, 1fr))` }}
       aria-label="Счёт команд"
     >
-      {teams.map((team) => {
+      {teams.map((team, idx) => {
         const isTurn = team.id === activeTeamId;
         const isNext = !isTurn && team.id === nextTurnId;
         const isLeader = hasLeader && team.score === topScore;
         const delta = visibleDelta && visibleDelta.teamId === team.id ? visibleDelta : null;
+        const shapeName = M3_SHAPE_SEQUENCE[(idx + 1) % M3_SHAPE_SEQUENCE.length];
 
         return (
           <div
@@ -92,21 +94,29 @@ export const TeamDock: React.FC<TeamDockProps> = ({
             )}
 
             <div className="team-card-left">
-              <div className="team-name-row">
-                <span className="team-name">{team.name}</span>
-                {isLeader && (
-                  <span style={{ color: 'var(--accent)', display: 'inline-flex', flexShrink: 0 }} title="Лидер">
-                    <IconCrown size={16} />
-                  </span>
-                )}
+              <M3Shape
+                name={shapeName}
+                size={44}
+                fill={isTurn ? 'var(--accent)' : 'var(--tertiary-c)'}
+                spin={idx % 2 === 0 ? 'cw' : 'ccw'}
+              />
+              <div className="team-card-info">
+                <div className="team-name-row">
+                  <span className="team-name">{team.name}</span>
+                  {isLeader && (
+                    <span style={{ color: isTurn ? 'var(--on-primary-c)' : 'var(--accent)', display: 'inline-flex', flexShrink: 0 }} title="Лидер">
+                      <IconCrown size={16} />
+                    </span>
+                  )}
+                </div>
+                <span className="team-meta tabular">
+                  {isTurn
+                    ? 'Сейчас ходит'
+                    : isNext
+                      ? `Далее · Верных: ${team.correctCount}`
+                      : `Верных: ${team.correctCount}`}
+                </span>
               </div>
-              <span className="team-meta tabular">
-                {isTurn
-                  ? 'Ход'
-                  : isNext
-                    ? `Далее · Верных: ${team.correctCount}`
-                    : `Верных: ${team.correctCount}`}
-              </span>
             </div>
 
             <div className="team-card-right">

@@ -6,10 +6,15 @@ export interface MediaAsset {
   alt?: string;
 }
 
-export type QuestionType = 'normal' | 'cat' | 'auction' | 'bonus';
-export type SpecialType = 'cat' | 'auction';
+export type QuestionType = 'normal' | 'cat' | 'auction' | 'bonus' | 'blitz' | 'lucky' | 'risk';
+export type SpecialType = 'cat' | 'auction' | 'blitz' | 'lucky' | 'risk';
 /** id вопроса -> случайно выпавший спецтип */
 export type SpecialAssignments = Record<string, SpecialType>;
+
+export interface BlitzItem {
+  prompt: string;
+  answer: string;
+}
 
 export interface Question {
   id: string;
@@ -17,6 +22,8 @@ export interface Question {
   type: QuestionType;
   prompt: string;
   answer: string;
+  options?: string[];
+  correctOptionIndex?: number;
   media?: MediaAsset | null;
   answerMedia?: MediaAsset | null;
   catTheme?: string;
@@ -26,6 +33,7 @@ export interface Category {
   id: string;
   title: string;
   questions: Question[];
+  blitzQuestions?: BlitzItem[];
 }
 
 export interface Round {
@@ -96,6 +104,8 @@ export interface ActiveQuestionState {
   stealMode: boolean;
   answerRevealed: boolean;
   resolvedByTeamId: string | null;
+  riskOptionsUsed?: boolean;
+  luckyBonus?: number;
 }
 
 export interface FinalRoundState {

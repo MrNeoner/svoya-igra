@@ -12,7 +12,7 @@ import type {
   TeamIconId,
   TeamShape,
 } from '../types/game';
-import { rollSpecials } from './specials';
+import { rollLuckyBonus, rollSpecials } from './specials';
 
 export const STATE_VERSION = 2;
 const MAX_HISTORY = 20;
@@ -148,6 +148,8 @@ export type GameAction =
   | { type: 'SET_ROUND'; roundIndex: number; pack: GamePack }
   | { type: 'OPEN_QUESTION'; roundIndex: number; categoryIndex: number; questionIndex: number; pack: GamePack }
   | { type: 'CONFIRM_SPECIAL'; teamId: string; value: number }
+  | { type: 'ACTIVATE_RISK_OPTIONS' }
+  | { type: 'RESOLVE_SPECIAL_SCORE'; teamId: string; delta: number; correctDelta?: number }
   | { type: 'SELECT_ANSWERING_TEAM'; teamId: string | null }
   | { type: 'PASS_TO_STEAL'; teamId: string }
   | { type: 'REVEAL_ANSWER' }
@@ -318,7 +320,12 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const questionType: QuestionType = Object.prototype.hasOwnProperty.call(state.specials, question.id)
         ? state.specials[question.id]
         : question.type;
-      const needsSpecialSetup = questionType !== 'normal';
+      const needsSpecialSetup =
+        questionType === 'cat' ||
+        questionType === 'auction' ||
+        questionType === 'bonus' ||
+        questionType === 'blitz' ||
+        questionType === 'lucky';
       const initialValue = questionType === 'bonus' ? question.value * 2 : question.value;
       const ownerTeamId = state.activeTeamId;
 
@@ -339,6 +346,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           stealMode: false,
           answerRevealed: false,
           resolvedByTeamId: null,
+          riskOptionsUsed: false,
+          luckyBonus: questionType === 'lucky' ? rollLuckyBonus() : undefined,
         },
       };
     }
@@ -348,7 +357,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const safeValue = Math.max(10, Math.round(action.value));
       const locksToSingleTeam =
         state.activeQuestion.questionType === 'cat' ||
-        state.activeQuestion.questionType === 'auction';
+        state.activeQuestion.questionType === 'auction' ||
+        state.activeQuestion.questionType === 'blitz';
       return {
         ...state,
         activeQuestion: {
@@ -360,6 +370,57 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           selectedTeamId: action.teamId,
           stealMode: false,
         },
+      };
+    }
+
+    case 'ACTIVATE_RISK_OPTIONS': {
+      if (!state.activeQuestion) return state;
+      if (
+        state.activeQuestion.questionType !== 'risk' ||
+        state.activeQuestion.riskOptionsUsed ||
+        state.activeQuestion.answerRevealed ||
+        state.activeQuestion.resolvedByTeamId
+      ) {
+        return state;
+      }
+      const halved = Math.max(10, Math.round(state.activeQuestion.effectiveValue / 2));
+      return {
+        ...state,
+        activeQuestion: {
+          ...state.activeQuestion,
+          effectiveValue: halved,
+          riskOptionsUsed: true,
+        },
+      };
+    }
+
+    case 'RESOLVE_SPECIAL_SCORE': {
+      if (!state.activeQuestion) return state;
+      const delta = Math.round(action.delta);
+      const correctDelta = Math.max(0, Math.round(action.correctDelta ?? 0));
+      const nextTeams = state.teams.map((t) =>
+        t.id === action.teamId
+          ? { ...t, score: t.score + delta, correctCount: t.correctCount + correctDelta }
+          : t,
+      );
+      const playedQuestionIds = state.playedQuestionIds.includes(state.activeQuestion.questionId)
+        ? state.playedQuestionIds
+        : [...state.playedQuestionIds, state.activeQuestion.questionId];
+
+      const ownerIdx = state.teams.findIndex((t) => t.id === state.activeQuestion!.ownerTeamId);
+      const nextActiveTeamId =
+        ownerIdx >= 0 && state.teams.length > 0
+          ? state.teams[(ownerIdx + 1) % state.teams.length].id
+          : state.activeTeamId;
+
+      return {
+        ...state,
+        teams: nextTeams,
+        activeTeamId: nextActiveTeamId,
+        playedQuestionIds,
+        activeQuestion: null,
+        history: pushHistory(state),
+        lastDelta: delta !== 0 ? { id: nextDeltaId(), teamId: action.teamId, amount: delta } : null,
       };
     }
 
@@ -786,7 +847,9 @@ function restoreSpecials(parsed: Partial<GameState>, pack: GamePack): SpecialAss
     pack.rounds.flatMap((r) => r.categories.flatMap((c) => c.questions.map((q) => q.id))),
   );
   const valid = Object.entries(saved).every(
-    ([id, type]) => knownIds.has(id) && (type === 'cat' || type === 'auction'),
+    ([id, type]) =>
+      knownIds.has(id) &&
+      (type === 'cat' || type === 'auction' || type === 'blitz' || type === 'lucky' || type === 'risk'),
   );
   return valid ? saved : rollSpecials(pack);
 }

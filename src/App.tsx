@@ -3,6 +3,7 @@ import type { GamePack } from './types/game';
 import { loadPackFromGlobal } from './engine/packLoader';
 import { getQuestionTimerSeconds } from './engine/questionTimer';
 import { BUILTIN_SUBJECT_PACKS, type SubjectPackEntry } from './data/subjectPacks';
+import { enrichPackWithExtras } from './data/packExtras';
 import { rollSpecials } from './engine/specials';
 import {
   createInitialState,
@@ -13,6 +14,7 @@ import {
 import { fireCorrectConfetti } from './engine/confetti';
 import { PinGate } from './components/PinGate';
 import { LobbyScreen } from './components/LobbyScreen';
+import { SettingsModal, type M3Font, type M3Mode, type M3Seed } from './components/SettingsModal';
 import { AnswersMode } from './components/AnswersMode';
 import { TopBar } from './components/TopBar';
 import { GameBoard } from './components/GameBoard';
@@ -30,7 +32,10 @@ declare global {
 const STORAGE_STATE_KEY = 'svoya-igra-state-v2';
 const SELECTED_PACK_KEY = 'svoya-igra-selected-pack-v1';
 const SESSION_UNLOCK_KEY = 'svoya-igra-unlocked-v2';
-const ACCESS_PIN = '749283';
+const THEME_MODE_KEY = 'svoya-igra-m3e-mode';
+const THEME_SEED_KEY = 'svoya-igra-m3e-seed';
+const THEME_FONT_KEY = 'svoya-igra-m3e-font';
+const ACCESS_PIN = '1111';
 
 function getStorageKeyForPack(packId: string, externalPackId: string): string {
   return packId === externalPackId ? STORAGE_STATE_KEY : `${STORAGE_STATE_KEY}::${packId}`;
@@ -43,6 +48,9 @@ interface PackSessionProps {
   availablePacks: SubjectPackEntry[];
   selectedPackId: string;
   onSelectPack: (packId: string) => void;
+  themeMode: M3Mode;
+  onToggleMode: () => void;
+  onOpenSettings: () => void;
 }
 
 const PackSession: React.FC<PackSessionProps> = ({
@@ -52,6 +60,9 @@ const PackSession: React.FC<PackSessionProps> = ({
   availablePacks,
   selectedPackId,
   onSelectPack,
+  themeMode,
+  onToggleMode,
+  onOpenSettings,
 }) => {
   const [state, dispatch] = useReducer(gameReducer, undefined, () => {
     let saved: ReturnType<typeof hydrateState> = null;
@@ -110,6 +121,9 @@ const PackSession: React.FC<PackSessionProps> = ({
         onSelectPack={onSelectPack}
         teams={state.teams}
         hasInProgressGame={hasInProgressGame}
+        themeMode={themeMode}
+        onToggleMode={onToggleMode}
+        onOpenSettings={onOpenSettings}
         onRenameTeam={(teamId, name) => dispatch({ type: 'RENAME_TEAM', teamId, name })}
         onAddTeam={() => dispatch({ type: 'ADD_TEAM' })}
         onRemoveTeam={(teamId) => dispatch({ type: 'REMOVE_TEAM', teamId })}
@@ -144,6 +158,9 @@ const PackSession: React.FC<PackSessionProps> = ({
         currentRoundIndex={state.currentRoundIndex}
         activeTeam={activeTeam}
         canUndo={state.history.length > 0}
+        themeMode={themeMode}
+        onToggleMode={onToggleMode}
+        onOpenSettings={onOpenSettings}
         onSelectRound={(idx) => dispatch({ type: 'SET_ROUND', roundIndex: idx, pack })}
         onStartFinal={() => dispatch({ type: 'START_FINAL', pack })}
         onUndo={() => dispatch({ type: 'UNDO' })}
@@ -229,6 +246,10 @@ const PackSession: React.FC<PackSessionProps> = ({
           onConfirmSpecial={(teamId, value) =>
             dispatch({ type: 'CONFIRM_SPECIAL', teamId, value })
           }
+          onActivateRiskOptions={() => dispatch({ type: 'ACTIVATE_RISK_OPTIONS' })}
+          onResolveSpecialScore={(teamId, delta, correctDelta) =>
+            dispatch({ type: 'RESOLVE_SPECIAL_SCORE', teamId, delta, correctDelta })
+          }
           onSelectAnsweringTeam={(teamId) =>
             dispatch({ type: 'SELECT_ANSWERING_TEAM', teamId })
           }
@@ -245,6 +266,61 @@ const PackSession: React.FC<PackSessionProps> = ({
 };
 
 export const App: React.FC = () => {
+  const [themeMode, setThemeMode] = useState<M3Mode>(() => {
+    try {
+      return window.localStorage.getItem(THEME_MODE_KEY) === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  const [themeSeed, setThemeSeed] = useState<M3Seed>(() => {
+    try {
+      const saved = window.localStorage.getItem(THEME_SEED_KEY);
+      if (saved === 'lavender' || saved === 'cobalt' || saved === 'mint' || saved === 'coral') {
+        return saved;
+      }
+      return 'lavender';
+    } catch {
+      return 'lavender';
+    }
+  });
+
+  const [themeFont, setThemeFont] = useState<M3Font>(() => {
+    try {
+      const saved = window.localStorage.getItem(THEME_FONT_KEY);
+      if (
+        saved === 'rubik' ||
+        saved === 'unbounded' ||
+        saved === 'golos' ||
+        saved === 'manrope' ||
+        saved === 'montserrat'
+      ) {
+        return saved;
+      }
+      return 'rubik';
+    } catch {
+      return 'rubik';
+    }
+  });
+
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-mode', themeMode);
+    document.documentElement.setAttribute('data-seed', themeSeed);
+    document.documentElement.setAttribute('data-font', themeFont);
+    try {
+      window.localStorage.setItem(THEME_MODE_KEY, themeMode);
+      window.localStorage.setItem(THEME_SEED_KEY, themeSeed);
+      window.localStorage.setItem(THEME_FONT_KEY, themeFont);
+    } catch {
+      // ignore
+    }
+  }, [themeMode, themeSeed, themeFont]);
+
+  const toggleMode = () => setThemeMode((m) => (m === 'dark' ? 'light' : 'dark'));
+
   const [unlocked, setUnlocked] = useState<boolean>(() => {
     try {
       return window.sessionStorage.getItem(SESSION_UNLOCK_KEY) === '1';
@@ -258,10 +334,16 @@ export const App: React.FC = () => {
   const availablePacks = useMemo<SubjectPackEntry[]>(() => {
     const mainEntry: SubjectPackEntry = {
       id: externalLoaded.pack.id,
-      shortTitle: 'Тест',
-      pack: externalLoaded.pack,
+      shortTitle: 'Мемы',
+      pack: enrichPackWithExtras(externalLoaded.pack),
     };
-    return [mainEntry, ...BUILTIN_SUBJECT_PACKS];
+    return [
+      mainEntry,
+      ...BUILTIN_SUBJECT_PACKS.map((entry) => ({
+        ...entry,
+        pack: enrichPackWithExtras(entry.pack),
+      })),
+    ];
   }, [externalLoaded.pack]);
 
   const [selectedPackId, setSelectedPackId] = useState<string>(() => {
@@ -316,23 +398,54 @@ export const App: React.FC = () => {
 
   if (isAnswersMode) {
     return (
-      <AnswersMode
-        availablePacks={availablePacks}
-        initialPackId={selectedEntry.id}
-        onSelectPack={handleSelectPack}
-      />
+      <>
+        <AnswersMode
+          availablePacks={availablePacks}
+          initialPackId={selectedEntry.id}
+          onSelectPack={handleSelectPack}
+          themeMode={themeMode}
+          onToggleMode={toggleMode}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+        <SettingsModal
+          open={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+          themeMode={themeMode}
+          themeSeed={themeSeed}
+          themeFont={themeFont}
+          onSelectMode={setThemeMode}
+          onSelectSeed={setThemeSeed}
+          onSelectFont={setThemeFont}
+        />
+      </>
     );
   }
 
   return (
-    <PackSession
-      key={selectedEntry.id}
-      pack={selectedEntry.pack}
-      packWarning={selectedEntry.id === externalLoaded.pack.id ? externalLoaded.warning : null}
-      storageKey={getStorageKeyForPack(selectedEntry.pack.id, externalLoaded.pack.id)}
-      availablePacks={availablePacks}
-      selectedPackId={selectedEntry.id}
-      onSelectPack={handleSelectPack}
-    />
+    <>
+      <PackSession
+        key={selectedEntry.id}
+        pack={selectedEntry.pack}
+        packWarning={selectedEntry.id === externalLoaded.pack.id ? externalLoaded.warning : null}
+        storageKey={getStorageKeyForPack(selectedEntry.pack.id, externalLoaded.pack.id)}
+        availablePacks={availablePacks}
+        selectedPackId={selectedEntry.id}
+        onSelectPack={handleSelectPack}
+        themeMode={themeMode}
+        onToggleMode={toggleMode}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
+
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        themeMode={themeMode}
+        themeSeed={themeSeed}
+        themeFont={themeFont}
+        onSelectMode={setThemeMode}
+        onSelectSeed={setThemeSeed}
+        onSelectFont={setThemeFont}
+      />
+    </>
   );
 };

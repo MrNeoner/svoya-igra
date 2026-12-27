@@ -11,6 +11,10 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@fontsource/golos-text": "^6.0.0",
+    "@fontsource/manrope": "^6.0.0",
+    "@fontsource/montserrat": "^6.0.1",
+    "@fontsource/rubik": "^6.0.0",
     "@fontsource/unbounded": "^5.2.5",
     "canvas-confetti": "^1.9.4",
     "lucide-react": "^1.96.0",

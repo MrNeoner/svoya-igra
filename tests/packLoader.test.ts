@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { loadPackFromGlobal, parsePackJson, validatePack } from '../src/engine/packLoader';
 import { DEMO_PACK } from '../src/data/demoPack';
+import { BUILTIN_SUBJECT_PACKS } from '../src/data/subjectPacks';
 
 describe('packLoader', () => {
   it('falls back to DEMO_PACK with Russian warning when external global is missing', () => {
@@ -55,6 +56,37 @@ describe('packLoader', () => {
     expect(good.ok).toBe(true);
     if (good.ok) {
       expect(good.pack.title).toBe(DEMO_PACK.title);
+    }
+  });
+
+  it('keeps all built-in subject packs and answers 100% synchronized with valid answers and final options', () => {
+    const allPacks = [DEMO_PACK, ...BUILTIN_SUBJECT_PACKS.map((e) => e.pack)];
+    expect(allPacks.length).toBeGreaterThanOrEqual(5);
+
+    for (const pack of allPacks) {
+      const seenIds = new Set<string>();
+      const questions = pack.rounds.flatMap((r) => r.categories.flatMap((c) => c.questions));
+      expect(questions.length).toBeGreaterThan(0);
+
+      for (const q of questions) {
+        expect(seenIds.has(q.id)).toBe(false);
+        seenIds.add(q.id);
+        expect(q.answer.trim().length).toBeGreaterThan(0);
+        expect(Boolean(q.prompt.trim() || q.media)).toBe(true);
+      }
+
+      if (pack.finalRound) {
+        for (const t of pack.finalRound.themes) {
+          expect(seenIds.has(t.id)).toBe(false);
+          seenIds.add(t.id);
+          expect(t.answer.trim().length).toBeGreaterThan(0);
+          if (t.options && t.options.length > 0) {
+            expect(t.correctOptionIndex).toBeDefined();
+            expect(t.correctOptionIndex!).toBeGreaterThanOrEqual(0);
+            expect(t.correctOptionIndex!).toBeLessThan(t.options.length);
+          }
+        }
+      }
     }
   });
 });

@@ -34,7 +34,16 @@ function normalizeMedia(raw: unknown): MediaAsset | null {
 }
 
 function normalizeQuestionType(raw: unknown): QuestionType {
-  if (raw === 'cat' || raw === 'auction' || raw === 'bonus') return raw;
+  if (
+    raw === 'cat' ||
+    raw === 'auction' ||
+    raw === 'bonus' ||
+    raw === 'blitz' ||
+    raw === 'lucky' ||
+    raw === 'risk'
+  ) {
+    return raw;
+  }
   return 'normal';
 }
 
@@ -57,12 +66,26 @@ function normalizeQuestion(
       ? raw.id.trim()
       : `r${roundIndex + 1}-c${categoryIndex + 1}-q${questionIndex + 1}`;
 
+  const options = Array.isArray(raw.options)
+    ? raw.options.filter((o): o is string => typeof o === 'string' && o.trim().length > 0).map((o) => o.trim())
+    : undefined;
+  const correctOptionIndex =
+    typeof raw.correctOptionIndex === 'number' &&
+    Number.isInteger(raw.correctOptionIndex) &&
+    options &&
+    raw.correctOptionIndex >= 0 &&
+    raw.correctOptionIndex < options.length
+      ? raw.correctOptionIndex
+      : undefined;
+
   return {
     id,
     value,
     type: normalizeQuestionType(raw.type),
     prompt,
     answer,
+    options: options && options.length >= 2 ? options : undefined,
+    correctOptionIndex,
     media,
     answerMedia: normalizeMedia(raw.answerMedia),
     catTheme: typeof raw.catTheme === 'string' && raw.catTheme.trim() ? raw.catTheme.trim() : undefined,
@@ -82,12 +105,31 @@ function normalizeCategory(raw: unknown, roundIndex: number, categoryIndex: numb
 
   if (questions.length === 0) return null;
 
+  const blitzQuestions = Array.isArray(raw.blitzQuestions)
+    ? raw.blitzQuestions
+        .filter((b): b is { prompt: string; answer: string } => {
+          return (
+            isRecord(b) &&
+            typeof b.prompt === 'string' &&
+            b.prompt.trim().length > 0 &&
+            typeof b.answer === 'string' &&
+            b.answer.trim().length > 0
+          );
+        })
+        .map((b) => ({ prompt: b.prompt.trim(), answer: b.answer.trim() }))
+    : undefined;
+
   const id =
     typeof raw.id === 'string' && raw.id.trim()
       ? raw.id.trim()
       : `r${roundIndex + 1}-cat-${categoryIndex + 1}`;
 
-  return { id, title, questions };
+  return {
+    id,
+    title,
+    questions,
+    blitzQuestions: blitzQuestions && blitzQuestions.length > 0 ? blitzQuestions : undefined,
+  };
 }
 
 function normalizeRound(raw: unknown, roundIndex: number): Round | null {

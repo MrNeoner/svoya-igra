@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { IconLock } from './Icons';
+import { IconBackspace, IconLock } from './Icons';
 
 interface PinGateProps {
   expectedPin: string;
@@ -78,7 +78,7 @@ export const PinGate: React.FC<PinGateProps> = ({ expectedPin, onUnlock }) => {
                   onClick={popDigit}
                   aria-label="Стереть"
                 >
-                  ←
+                  <IconBackspace size={22} />
                 </button>
               );
             }

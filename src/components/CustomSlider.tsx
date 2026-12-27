@@ -6,6 +6,8 @@ interface CustomSliderProps {
   step?: number;
   value: number;
   onChange: (value: number) => void;
+  onDragStateChange?: (dragging: boolean) => void;
+  disabled?: boolean;
   ariaLabel?: string;
 }
 
@@ -15,6 +17,8 @@ export const CustomSlider: React.FC<CustomSliderProps> = ({
   step = 1,
   value,
   onChange,
+  onDragStateChange,
+  disabled = false,
   ariaLabel = 'Выбор значения',
 }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -45,13 +49,15 @@ export const CustomSlider: React.FC<CustomSliderProps> = ({
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (disabled) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     setDragging(true);
+    onDragStateChange?.(true);
     updateFromClientX(e.clientX);
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return;
+    if (!dragging || disabled) return;
     updateFromClientX(e.clientX);
   };
 
@@ -59,6 +65,7 @@ export const CustomSlider: React.FC<CustomSliderProps> = ({
     if (dragging) {
       e.currentTarget.releasePointerCapture(e.pointerId);
       setDragging(false);
+      onDragStateChange?.(false);
     }
   };
 

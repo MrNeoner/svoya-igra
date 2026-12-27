@@ -1,12 +1,25 @@
 import React, { useMemo, useState } from 'react';
 import type { SubjectPackEntry } from '../data/subjectPacks';
+import type { M3Mode } from './SettingsModal';
 import { FormattedPrompt } from './FormattedPrompt';
-import { IconCheck, IconClose, IconEye, IconGrid } from './Icons';
+import { M3_SHAPE_SEQUENCE, M3Shape } from './M3Shapes';
+import {
+  IconCheck,
+  IconClose,
+  IconEye,
+  IconGrid,
+  IconMoon,
+  IconSettings,
+  IconSun,
+} from './Icons';
 
 interface AnswersModeProps {
   availablePacks: SubjectPackEntry[];
   initialPackId: string;
   onSelectPack: (packId: string) => void;
+  themeMode: M3Mode;
+  onToggleMode: () => void;
+  onOpenSettings: () => void;
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
@@ -15,6 +28,9 @@ export const AnswersMode: React.FC<AnswersModeProps> = ({
   availablePacks,
   initialPackId,
   onSelectPack,
+  themeMode,
+  onToggleMode,
+  onOpenSettings,
 }) => {
   const [packId, setPackId] = useState(initialPackId);
   const [activeCatId, setActiveCatId] = useState<string>('all');
@@ -79,19 +95,19 @@ export const AnswersMode: React.FC<AnswersModeProps> = ({
   return (
     <div className="answers-page">
       <div className="answers-container">
-        <header className="answers-header">
-          <div>
-            <div className="answers-eyebrow">
-              <span className="turn-dot" />
-              <span>Панель ведущего · ответы сразу</span>
+        <header className="lobby-m3-topbar answers-m3-topbar">
+          <div className="lobby-brand-row">
+            <M3Shape name="clover" size={38} fill="var(--accent)" spin="cw" />
+            <div>
+              <h1 className="lobby-brand-title">{selectedEntry.shortTitle} · Ответы</h1>
             </div>
-            <h1 className="lobby-title">{selectedEntry.shortTitle}</h1>
+            <span className="lobby-meta-pill is-gold">Панель ведущего</span>
           </div>
 
           <div className="answers-header-actions">
             <button
               type="button"
-              className={`btn ${showAll ? 'btn-accent' : 'btn-secondary'}`}
+              className={`btn ${showAll ? 'btn-accent' : 'btn-tonal'}`}
               onClick={() => {
                 setShowAll((v) => !v);
                 if (showAll) setOpenIds({});
@@ -100,15 +116,33 @@ export const AnswersMode: React.FC<AnswersModeProps> = ({
               <IconEye size={16} />
               <span>{showAll ? 'Свернуть все' : 'Показать все ответы'}</span>
             </button>
-            <a href="./" className="btn btn-ghost">
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={onOpenSettings}
+              title="Настройки"
+              aria-label="Настройки"
+            >
+              <IconSettings size={20} />
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={onToggleMode}
+              title={themeMode === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
+              aria-label={themeMode === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
+            >
+              {themeMode === 'dark' ? <IconSun size={20} /> : <IconMoon size={20} />}
+            </button>
+            <a href="./index.html" className="btn btn-secondary">
               <IconGrid size={16} />
               <span>К игре</span>
             </a>
           </div>
         </header>
 
-        <section className="answers-subjects" aria-label="Выбор предмета">
-          {availablePacks.map((entry) => {
+        <section className="subject-grid" aria-label="Выбор предмета">
+          {availablePacks.map((entry, idx) => {
             const active = entry.id === packId;
             return (
               <button
@@ -118,6 +152,12 @@ export const AnswersMode: React.FC<AnswersModeProps> = ({
                 aria-pressed={active}
                 onClick={() => handleSwitchPack(entry.id)}
               >
+                <M3Shape
+                  name={M3_SHAPE_SEQUENCE[idx % M3_SHAPE_SEQUENCE.length]}
+                  size={34}
+                  fill={active ? 'var(--accent)' : 'var(--tertiary-c)'}
+                  spin={idx % 2 === 0 ? 'cw' : 'ccw'}
+                />
                 <span className="subject-card-title">{entry.shortTitle}</span>
               </button>
             );

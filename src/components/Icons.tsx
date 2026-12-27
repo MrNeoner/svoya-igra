@@ -1,29 +1,39 @@
 import React from 'react';
 import {
   AlertCircle,
+  ArrowLeft,
   Cat,
   Check,
   Crown,
+  Delete,
   Dices,
   Eye,
   Gavel,
+  Gift,
   Home,
   LayoutGrid,
+  ListChecks,
   Lock,
   Maximize2,
   Minimize2,
   Minus,
+  Moon,
   MoreVertical,
+  Palette,
   Pause,
   Play,
   Plus,
   RotateCcw,
+  SlidersHorizontal,
   Sparkles,
+  Sun,
   Timer,
   Trash2,
   Trophy,
+  Type,
   Undo2,
   X,
+  Zap,
 } from 'lucide-react';
 
 interface IconProps {
@@ -131,4 +141,44 @@ export const IconDice: React.FC<IconProps> = ({ size = 18, className }) => (
 
 export const IconLock: React.FC<IconProps> = ({ size = 18, className }) => (
   <Lock size={size} strokeWidth={STROKE} className={className} aria-hidden="true" />
+);
+
+export const IconSun: React.FC<IconProps> = ({ size = 18, className }) => (
+  <Sun size={size} strokeWidth={STROKE} className={className} aria-hidden="true" />
+);
+
+export const IconMoon: React.FC<IconProps> = ({ size = 18, className }) => (
+  <Moon size={size} strokeWidth={STROKE} className={className} aria-hidden="true" />
+);
+
+export const IconSettings: React.FC<IconProps> = ({ size = 18, className }) => (
+  <SlidersHorizontal size={size} strokeWidth={STROKE} className={className} aria-hidden="true" />
+);
+
+export const IconPalette: React.FC<IconProps> = ({ size = 18, className }) => (
+  <Palette size={size} strokeWidth={STROKE} className={className} aria-hidden="true" />
+);
+
+export const IconType: React.FC<IconProps> = ({ size = 18, className }) => (
+  <Type size={size} strokeWidth={STROKE} className={className} aria-hidden="true" />
+);
+
+export const IconArrowLeft: React.FC<IconProps> = ({ size = 18, className }) => (
+  <ArrowLeft size={size} strokeWidth={2} className={className} aria-hidden="true" />
+);
+
+export const IconBackspace: React.FC<IconProps> = ({ size = 20, className }) => (
+  <Delete size={size} strokeWidth={STROKE} className={className} aria-hidden="true" />
+);
+
+export const IconZap: React.FC<IconProps> = ({ size = 24, className }) => (
+  <Zap size={size} strokeWidth={1.8} className={className} aria-hidden="true" />
+);
+
+export const IconGift: React.FC<IconProps> = ({ size = 26, className }) => (
+  <Gift size={size} strokeWidth={1.8} className={className} aria-hidden="true" />
+);
+
+export const IconChoices: React.FC<IconProps> = ({ size = 18, className }) => (
+  <ListChecks size={size} strokeWidth={STROKE} className={className} aria-hidden="true" />
 );

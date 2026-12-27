@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState, gameReducer, hydrateState, serializeState } from '../src/engine/gameReducer';
 import { getQuestionTimerSeconds } from '../src/engine/questionTimer';
-import { rollSpecials } from '../src/engine/specials';
+import { rollLuckyBonus, rollSpecials } from '../src/engine/specials';
+import { BUILTIN_SUBJECT_PACKS } from '../src/data/subjectPacks';
+import { enrichPackWithExtras } from '../src/data/packExtras';
 import type { GamePack, GameState, QuestionType } from '../src/types/game';
 
 function makePack(firstType: QuestionType = 'normal'): GamePack {
@@ -193,5 +195,70 @@ describe('fixed bugs', () => {
     expect(getQuestionTimerSeconds('biology-9-q2', 'Задача: Кость прокалили на огне.')).toBe(30);
     expect(getQuestionTimerSeconds('literature-9-q2', 'Против какого народа выступил Игорь?')).toBe(30);
     expect(getQuestionTimerSeconds('svoya-igra-v3', 'Задача: Найдите x.')).toBe(30);
+  });
+
+  it('rolls lucky bonus in [100..300] multiples of 50 and rolls all 5 specials across 5 categories on enriched school packs', () => {
+    for (let i = 0; i < 100; i++) {
+      const b = rollLuckyBonus();
+      expect(b).toBeGreaterThanOrEqual(100);
+      expect(b).toBeLessThanOrEqual(300);
+      expect(b % 50).toBe(0);
+    }
+
+    for (const entry of BUILTIN_SUBJECT_PACKS) {
+      const enriched = enrichPackWithExtras(entry.pack);
+      for (const cat of enriched.rounds[0].categories) {
+        expect(cat.blitzQuestions?.length).toBe(3);
+        const withOptions = cat.questions.filter((q) => q.options && q.options.length === 4);
+        expect(withOptions.length).toBeGreaterThanOrEqual(3);
+      }
+
+      const rolled = rollSpecials(enriched);
+      expect(Object.values(rolled).sort()).toEqual(['auction', 'blitz', 'cat', 'lucky', 'risk']);
+      const rolledCatIds = new Set(
+        Object.keys(rolled).map((qid) =>
+          enriched.rounds[0].categories.find((c) => c.questions.some((q) => q.id === qid))?.id,
+        ),
+      );
+      expect(rolledCatIds.size).toBe(5);
+    }
+  });
+
+  it('halves points on ACTIVATE_RISK_OPTIONS once and awards score cleanly on RESOLVE_SPECIAL_SCORE with UNDO', () => {
+    const pack = enrichPackWithExtras(BUILTIN_SUBJECT_PACKS[0].pack);
+    const riskQ = pack.rounds[0].categories[0].questions[1]; // value 200
+    let state = gameReducer(
+      createInitialState(pack, undefined, { [riskQ.id]: 'risk' }),
+      { type: 'START_GAME' },
+    );
+    state = gameReducer(state, {
+      type: 'OPEN_QUESTION',
+      roundIndex: 0,
+      categoryIndex: 0,
+      questionIndex: 1,
+      pack,
+    });
+    expect(state.activeQuestion?.questionType).toBe('risk');
+    expect(state.activeQuestion?.effectiveValue).toBe(200);
+
+    state = gameReducer(state, { type: 'ACTIVATE_RISK_OPTIONS' });
+    expect(state.activeQuestion?.riskOptionsUsed).toBe(true);
+    expect(state.activeQuestion?.effectiveValue).toBe(100);
+
+    // Second activation is ignored
+    state = gameReducer(state, { type: 'ACTIVATE_RISK_OPTIONS' });
+    expect(state.activeQuestion?.effectiveValue).toBe(100);
+
+    // Now test RESOLVE_SPECIAL_SCORE + UNDO
+    const teamId = state.teams[0].id;
+    state = gameReducer(state, { type: 'RESOLVE_SPECIAL_SCORE', teamId, delta: 250, correctDelta: 2 });
+    expect(state.activeQuestion).toBeNull();
+    expect(state.playedQuestionIds).toContain(riskQ.id);
+    expect(state.teams[0].score).toBe(250);
+    expect(state.teams[0].correctCount).toBe(2);
+
+    state = gameReducer(state, { type: 'UNDO' });
+    expect(state.teams[0].score).toBe(0);
+    expect(state.playedQuestionIds).not.toContain(riskQ.id);
   });
 });

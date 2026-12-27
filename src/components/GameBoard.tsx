@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { Round } from '../types/game';
 import { IconPlay } from './Icons';
+import { M3_SHAPE_SEQUENCE, M3Shape } from './M3Shapes';
 
 interface GameBoardProps {
   round: Round;
@@ -58,6 +59,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             }}
           >
             <div className="category-cell" title={category.title}>
+              <M3Shape
+                name={M3_SHAPE_SEQUENCE[cIdx % M3_SHAPE_SEQUENCE.length]}
+                size={38}
+                fill={cIdx % 3 === 0 ? 'var(--primary-c)' : cIdx % 3 === 1 ? 'var(--tertiary-c)' : 'var(--secondary-c)'}
+                spin={cIdx % 2 === 0 ? 'cw' : 'ccw'}
+              />
               <span>{category.title}</span>
             </div>
 

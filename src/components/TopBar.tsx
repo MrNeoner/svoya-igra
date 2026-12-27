@@ -1,15 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { GamePack, GamePhase, Team } from '../types/game';
+import type { M3Mode } from './SettingsModal';
 import {
   IconExitFullscreen,
   IconFullscreen,
-  IconGrid,
   IconHome,
   IconMenu,
+  IconMoon,
   IconRestart,
+  IconSettings,
+  IconSun,
   IconTrophy,
   IconUndo,
 } from './Icons';
+import { M3Shape } from './M3Shapes';
 
 interface TopBarProps {
   pack: GamePack;
@@ -17,6 +21,9 @@ interface TopBarProps {
   currentRoundIndex: number;
   activeTeam: Team | null;
   canUndo: boolean;
+  themeMode: M3Mode;
+  onToggleMode: () => void;
+  onOpenSettings: () => void;
   onSelectRound: (roundIndex: number) => void;
   onStartFinal: () => void;
   onUndo: () => void;
@@ -31,6 +38,9 @@ export const TopBar: React.FC<TopBarProps> = ({
   currentRoundIndex,
   activeTeam,
   canUndo,
+  themeMode,
+  onToggleMode,
+  onOpenSettings,
   onSelectRound,
   onStartFinal,
   onUndo,
@@ -78,7 +88,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           onClick={onGoToLobby}
           title="Вернуться в лобби"
         >
-          <IconGrid size={18} />
+          <M3Shape name="clover" size={32} fill="var(--accent)" spin="cw" />
           <span>{pack.title}</span>
         </button>
 
@@ -118,12 +128,32 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button
           type="button"
           className="icon-btn"
+          onClick={onOpenSettings}
+          title="Настройки шрифта и темы"
+          aria-label="Настройки"
+        >
+          <IconSettings size={20} />
+        </button>
+
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={onToggleMode}
+          title={themeMode === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
+          aria-label={themeMode === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
+        >
+          {themeMode === 'dark' ? <IconSun size={20} /> : <IconMoon size={20} />}
+        </button>
+
+        <button
+          type="button"
+          className="icon-btn"
           onClick={onUndo}
           disabled={!canUndo}
           title="Отменить последнее действие"
           aria-label="Отменить последнее действие"
         >
-          <IconUndo size={18} />
+          <IconUndo size={20} />
         </button>
 
         <button
@@ -133,7 +163,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           title={isFullscreen ? 'Выйти из полного экрана' : 'Во весь экран'}
           aria-label={isFullscreen ? 'Выйти из полного экрана' : 'Во весь экран'}
         >
-          {isFullscreen ? <IconExitFullscreen size={18} /> : <IconFullscreen size={18} />}
+          {isFullscreen ? <IconExitFullscreen size={20} /> : <IconFullscreen size={20} />}
         </button>
 
         <button
@@ -143,7 +173,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           title="Меню ведущего"
           aria-label="Меню ведущего"
         >
-          <IconMenu size={18} />
+          <IconMenu size={20} />
         </button>
 
         {menuOpen && (
@@ -157,7 +187,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               }}
             >
               <IconHome size={16} />
-              <span>Настройки и команды</span>
+              <span>Команды и предметы</span>
             </button>
             <button
               type="button"

@@ -2,13 +2,18 @@ import React from 'react';
 import type { GamePack, Team } from '../types/game';
 import type { SubjectPackEntry } from '../data/subjectPacks';
 import { countPackStats } from '../engine/packLoader';
+import type { M3Mode } from './SettingsModal';
 import {
   IconAlert,
+  IconMoon,
   IconPlay,
   IconPlus,
+  IconSettings,
+  IconSun,
   IconTimer,
   IconTrash,
 } from './Icons';
+import { M3_SHAPE_SEQUENCE, M3Shape } from './M3Shapes';
 
 interface LobbyScreenProps {
   pack: GamePack;
@@ -18,6 +23,9 @@ interface LobbyScreenProps {
   onSelectPack: (packId: string) => void;
   teams: Team[];
   hasInProgressGame: boolean;
+  themeMode: M3Mode;
+  onToggleMode: () => void;
+  onOpenSettings: () => void;
   onRenameTeam: (teamId: string, name: string) => void;
   onAddTeam: () => void;
   onRemoveTeam: (teamId: string) => void;
@@ -38,8 +46,8 @@ const GAME_RULES = [
   },
   {
     num: '3',
-    title: 'Спецвопросы',
-    text: 'На поле спрятаны «Кот в мешке», «Аукцион» и «Вопрос ×2» — за ×2 штраф за ошибку равен нулю.',
+    title: 'Спецсобытия',
+    text: 'На поле спрятаны «Кот в мешке», «Аукцион», «Блиц», «Счастливый билет» и «Риск 50/50».',
   },
   {
     num: '4',
@@ -56,6 +64,9 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   onSelectPack,
   teams,
   hasInProgressGame,
+  themeMode,
+  onToggleMode,
+  onOpenSettings,
   onRenameTeam,
   onAddTeam,
   onRemoveTeam,
@@ -67,16 +78,38 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   return (
     <div className="lobby-page">
       <div className="lobby-container">
-        <header className="lobby-header">
-          <div>
-            <h1 className="lobby-title">
-              {selectedPackId === availablePacks[0]?.id ? 'Тест' : pack.title}
+        <header className="lobby-m3-topbar">
+          <div className="lobby-brand-row">
+            <M3Shape name="clover" size={40} fill="var(--accent)" spin="cw" />
+            <h1 className="lobby-brand-title">
+              {selectedPackId === availablePacks[0]?.id ? 'Своя Игра · Мемы' : pack.title}
             </h1>
-            <div className="lobby-meta-line tabular">
-              <span className="lobby-meta-pill">Тем: {stats.categories}</span>
-              <span className="lobby-meta-pill">Вопросов: {stats.questions}</span>
+            <div className="lobby-meta-group">
+              <span className="lobby-meta-pill tabular">Тем: {stats.categories}</span>
+              <span className="lobby-meta-pill tabular">Вопросов: {stats.questions}</span>
               {stats.hasFinal && <span className="lobby-meta-pill is-gold">Финал</span>}
             </div>
+          </div>
+
+          <div className="m3-theme-controls">
+            <button
+              type="button"
+              className="btn btn-tonal m3-settings-trigger"
+              onClick={onOpenSettings}
+              aria-label="Открыть настройки"
+            >
+              <IconSettings size={18} />
+              <span>Настройки</span>
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={onToggleMode}
+              title={themeMode === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
+              aria-label={themeMode === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
+            >
+              {themeMode === 'dark' ? <IconSun size={20} /> : <IconMoon size={20} />}
+            </button>
           </div>
         </header>
 
@@ -98,8 +131,9 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
           </div>
 
           <div className="subject-grid">
-            {availablePacks.map((entry) => {
+            {availablePacks.map((entry, idx) => {
               const isSelected = entry.id === selectedPackId;
+              const shape = M3_SHAPE_SEQUENCE[idx % M3_SHAPE_SEQUENCE.length];
               return (
                 <button
                   key={entry.id}
@@ -108,6 +142,12 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                   aria-pressed={isSelected}
                   onClick={() => onSelectPack(entry.id)}
                 >
+                  <M3Shape
+                    name={shape}
+                    size={38}
+                    fill={isSelected ? 'var(--accent)' : 'var(--tertiary-c)'}
+                    spin={idx % 2 === 0 ? 'cw' : 'ccw'}
+                  />
                   <span className="subject-card-title">{entry.shortTitle}</span>
                 </button>
               );
@@ -141,7 +181,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                     <button
                       type="button"
                       className="icon-btn"
-                      style={{ width: 32, height: 32 }}
+                      style={{ width: 34, height: 34 }}
                       onClick={() => onRemoveTeam(team.id)}
                       aria-label={`Удалить ${team.name}`}
                       title="Удалить команду"
@@ -151,15 +191,23 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                   )}
                 </div>
 
-                <input
-                  type="text"
-                  className="text-input"
-                  value={team.name}
-                  maxLength={28}
-                  placeholder={`Команда ${idx + 1}`}
-                  aria-label={`Название команды ${idx + 1}`}
-                  onChange={(e) => onRenameTeam(team.id, e.target.value)}
-                />
+                <div className="lobby-team-input-row">
+                  <M3Shape
+                    name={M3_SHAPE_SEQUENCE[(idx + 1) % M3_SHAPE_SEQUENCE.length]}
+                    size={42}
+                    fill={idx === 0 ? 'var(--primary-c)' : idx === 1 ? 'var(--tertiary-c)' : 'var(--secondary-c)'}
+                    spin={idx % 2 === 0 ? 'cw' : 'ccw'}
+                  />
+                  <input
+                    type="text"
+                    className="text-input"
+                    value={team.name}
+                    maxLength={28}
+                    placeholder={`Команда ${idx + 1}`}
+                    aria-label={`Название команды ${idx + 1}`}
+                    onChange={(e) => onRenameTeam(team.id, e.target.value)}
+                  />
+                </div>
               </div>
             ))}
           </div>
@@ -190,19 +238,19 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
         </section>
 
         <footer className="lobby-footer">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--text-secondary)', fontSize: 13 }}>
-            <IconTimer size={18} />
+          <div className="lobby-timer-note">
+            <IconTimer size={20} />
             <span>Таймер: 30 с на вопрос · 60 с на задачи по геометрии</span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div className="lobby-cta-group">
             {hasInProgressGame && (
-              <button type="button" className="btn btn-secondary" onClick={onContinueGame}>
+              <button type="button" className="btn btn-secondary btn-lg" onClick={onContinueGame}>
                 <span>Продолжить</span>
               </button>
             )}
-            <button type="button" className="btn btn-accent" onClick={onStartGame}>
-              <IconPlay size={16} />
+            <button type="button" className="btn btn-accent btn-lg" onClick={onStartGame}>
+              <IconPlay size={18} />
               <span>{hasInProgressGame ? 'Начать заново' : 'Начать игру'}</span>
             </button>
           </div>
