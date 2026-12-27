@@ -171,7 +171,7 @@ export const QUESTION_RISK_OPTIONS: Record<string, { options: string[]; correctO
   'geo-th-400': { options: ['30°', '45°', '60°', '120°'], correctOptionIndex: 2 },
 
   'geo-pr-200': { options: ['55°', '110°', '220°', '70°'], correctOptionIndex: 0 },
-  'geo-pr-300': { options: ['10', '11', '12', '22'], correctOptionIndex: 1 },
+  'geo-pr-300': { options: ['33', '44', '55', '48'], correctOptionIndex: 1 },
   'geo-pr-400': { options: ['24', '32', '36', '48'], correctOptionIndex: 2 },
 
   // ===== БИОЛОГИЯ =====

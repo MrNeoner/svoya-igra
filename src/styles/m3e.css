@@ -993,6 +993,7 @@
 }
 
 .prompt-given {
+  display: inline-block !important;
   align-self: center !important;
   margin: 0 auto !important;
   padding: 12px 24px !important;
@@ -1003,7 +1004,7 @@
   box-shadow: none !important;
   font-size: clamp(18px, 1.85vw, 24px) !important;
   font-weight: 600 !important;
-  line-height: 1.35 !important;
+  line-height: 1.4 !important;
   text-align: center !important;
 }
 
@@ -1519,6 +1520,11 @@
   font-weight: 500;
   color: var(--text-primary);
   line-height: 1.55;
+}
+
+.m3-math-inline {
+  display: inline-block;
+  margin: 0 0.08em;
 }
 
 .m3-math-inline .katex {

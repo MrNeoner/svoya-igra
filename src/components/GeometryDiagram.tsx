@@ -466,15 +466,18 @@ function renderDiagramBody(id: string): React.ReactNode {
     }
 
     case 'geo-pr-300': {
+      // Isosceles trapezoid: bases 8 and 14, legs 5, dashed height h, S = ?
       return (
         <g>
-          <polygon points="74,244 366,244 304,84 136,84" fill={FILL_A} stroke={TEXT} strokeWidth="3" strokeLinejoin="round" />
-          <line x1="105" y1="164" x2="335" y2="164" stroke={ACCENT} strokeWidth="4.2" strokeLinecap="round" />
-          <Point x={105} y={164} />
-          <Point x={335} y={164} />
-          <Label x={220} y={64} color={TERTIARY} size={19}>8</Label>
-          <Label x={220} y={144} color={ACCENT} size={18}>m = ?</Label>
-          <Label x={220} y={268} color={TERTIARY} size={19}>14</Label>
+          <polygon points="72,242 368,242 308,92 132,92" fill={FILL_A} stroke={TEXT} strokeWidth="3" strokeLinejoin="round" />
+          <line x1="132" y1="92" x2="132" y2="242" stroke={TERTIARY} strokeWidth="3.2" strokeDasharray="6 4" />
+          <polyline points="132,224 150,224 150,242" fill="none" stroke={TERTIARY} strokeWidth="2.4" />
+          <Label x={220} y={70} color={ACCENT} size={19}>8</Label>
+          <Label x={220} y={268} color={ACCENT} size={19}>14</Label>
+          <Label x={84} y={164} color={ACCENT} size={19}>5</Label>
+          <Label x={356} y={164} color={ACCENT} size={19}>5</Label>
+          <Label x={152} y={168} color={TERTIARY} size={17}>h</Label>
+          <Label x={242} y={168} color={TEXT} size={20}>S = ?</Label>
         </g>
       );
     }
