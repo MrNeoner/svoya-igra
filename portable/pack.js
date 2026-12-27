@@ -218,7 +218,7 @@ window.SVOYA_IGRA_PACK = {
               id: 'meme-500',
               value: 500,
               type: 'normal',
-              prompt: 'Как звали легендарного японского пса породы сиба-ину, который стал лицом мема Doge и символом Dogecoin?',
+              prompt: 'Как звали легендарную японскую собаку породы сиба-ину, которая стала лицом мема Doge и символом Dogecoin?',
               answer: 'Кабосу',
             },
           ],
@@ -315,7 +315,7 @@ window.SVOYA_IGRA_PACK = {
       {
         id: 'final-5',
         title: 'Стриминг и Twitch',
-        prompt: 'Как изначально назывался сервис Twitch до ребрендинга в 2011 году?',
+        prompt: 'Как называлась платформа, из которой вырос Twitch в 2011 году?',
         options: ['Stream.tv', 'Justin.tv', 'LiveGame.tv', 'Cast.tv'],
         correctOptionIndex: 1,
         answer: 'Justin.tv',
